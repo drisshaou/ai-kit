@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # write-feature-spec
 
-Read `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/TESTING.md` and check whether `docs/drafts/` holds relevant notes.
+Read `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` and check whether `docs/drafts/` holds relevant notes.
 
 **Feature to specify:** the name given by the user after the skill name. If there is none, ask for it first.
 
