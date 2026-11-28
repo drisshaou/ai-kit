@@ -44,7 +44,7 @@ Once the summary is validated, generate, strictly following the templates:
 1. `CLAUDE.md` from `CLAUDE.tpl.md` (strictly < 150 lines): rules only, no project facts.
 2. `docs/DEVELOPMENT.md` from `DEVELOPMENT.tpl.md` (stack, containers, folders, commands). `{{CMD_FORMAT}}`, `{{CMD_LINT}}`, `{{CMD_TYPECHECK}}`: three separate commands (formatter such as Prettier or Black, linter, type-checker such as `tsc --noEmit` or mypy); a missing tool gives `none` (en) / `aucun` (fr), and installing one is a new dependency (dedicated ticket, after my approval). `{{CONTAINERS}}`: the tool and services, and where commands run (e.g. `Docker Compose (web, api), commands run in the containers`), or `none` / `aucun`.
 3. `AGENTS.md` from `AGENTS.tpl.md`.
-4. `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md` from their templates.
+4. `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md` from their templates. In `ROADMAP.md`: one `- [ ]` line per feature (spec numbers `01`, `02`… in order), as many milestones as validated, one line per out-of-scope item. `{{SETUP_SCOPE}}`: only what the base really covers (e.g. `repo setup, Docker Compose, DB, .env.example`; CI only if planned).
 5. `docs/TESTING.md` from `TESTING.tpl.md`, filled with the answers of the Tests and Containers parts.
 6. `.claude/settings.json` from `settings.tpl.json` (permissions adapted to the validated commands + `SessionStart` hook). **Remove every `allow` line whose command is unknown, empty, `none` or `aucun`**: an empty `{{CMD_TEST}}` would give `Bash( *)`.
 7. `.codex/hooks.json` from `codex-hooks.tpl.json`, and `.codex/rules/default.rules` from `codex-rules.tpl.rules`.
