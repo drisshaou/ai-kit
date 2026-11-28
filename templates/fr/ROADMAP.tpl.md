@@ -10,16 +10,14 @@
 
 ### v0.1 — MVP (socle livrable)
 *Objectif : {{MVP_GOAL}}*
-- [ ] **Socle & infra** — Setup du dépôt, DB, CI, `.env.example` (`docs/specs/00-setup.md`)
-- [ ] **{{FEATURE_1}}** — {{SHORT_DESC}} (`docs/specs/01-{{SLUG}}.md`)
-- [ ] **{{FEATURE_2}}** — {{SHORT_DESC}} (`docs/specs/02-{{SLUG}}.md`)
+- [ ] **Socle & infra** — {{SETUP_SCOPE}} (`docs/specs/00-setup.md`)
+- [ ] **{{FEATURE}}** — {{SHORT_DESC}} (`docs/specs/NN-{{SLUG}}.md`)
 
-### v0.2 — Consolidation & itération
-*Objectif : {{V02_GOAL}}*
-- [ ] **{{FEATURE_3}}** — {{SHORT_DESC}}
+### {{NEXT_VERSION}} — {{MILESTONE_NAME}}
+*Objectif : {{MILESTONE_GOAL}}*
+- [ ] **{{FEATURE}}** — {{SHORT_DESC}}
 
 ---
 
 ## Hors périmètre explicite (Non-Goals)
-- {{OUT_OF_SCOPE_1}}
-- {{OUT_OF_SCOPE_2}}
+- {{OUT_OF_SCOPE}}
