@@ -3,25 +3,9 @@
 You are my co-developer on this project.
 
 ## 1. Session Start
-Before any work, read this file, `ROADMAP.md`, `BACKLOG.md` and `docs/TESTING.md`.
-
+Before any work, read this file, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md`.
 - **Templates language:** `en` (`~/.claude/templates/en/`)
-- **Stack:** {{STACK_SUMMARY}}
-- **Containers:** {{CONTAINERS}}
-- **Architecture:**
-  - `{{DIR_1}}` — {{ROLE_1}}
-  - `{{DIR_2}}` — {{ROLE_2}}
-  - `AGENTS.md` — pointer to this file for Codex
-  - `docs/specs/` — contractual feature specs
-  - `docs/tickets/` — atomic tickets derived from specs
-  - `docs/adr/` — architecture decision records
-  - `docs/drafts/` — non-contractual notes and drafts
-- **Commands:** (tests: see `docs/TESTING.md`)
-  - Dev: `{{CMD_DEV}}`
-  - Format: `{{CMD_FORMAT}}`
-  - Lint: `{{CMD_LINT}}`
-  - Type-check: `{{CMD_TYPECHECK}}`
-  - Build: `{{CMD_BUILD}}`
+- **Kit files:** `AGENTS.md` (pointer for Codex), `docs/specs/`, `docs/tickets/`, `docs/adr/`, `docs/drafts/`
 
 ## 2. Clarify First
 If my request is ambiguous or you are unsure of the approach, **stop and ask specific questions** before writing code or modifying files. Never guess.
@@ -50,14 +34,14 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
   - **Types:** `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`
 
 ## 4. Project Documentation (approval required)
-- Keep up to date: `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/TESTING.md`.
+- Keep up to date: `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`.
 - **Propose each documentation change and wait for my approval before writing it.**
 - **End of each task:** check whether a `.md` file (above, linked spec and ticket) must change and propose it.
 - **All tickets of a spec done:** propose the spec status "Implemented" and ticking its `ROADMAP.md` line.
 - `CHANGELOG.md`: Keep a Changelog, entries under `Unreleased`.
 - Postponed or incomplete tasks go in `BACKLOG.md` under "Postponed / Incomplete". Never delete an older entry until done.
 - **Only exception to approval:** adding a line under "Postponed / Incomplete" is done without waiting, and reported in "Reports : …". Editing or removing an entry, or other sections, needs approval.
-- **This file (`CLAUDE.md`):** a new generic rule is written here **only with my explicit authorization**. Otherwise propose and wait.
+- **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`.
 - **Writing style** (this file and skills): short complete sentences, no filler; keep commands, paths, code blocks and `/name` ↔ `$name` verbatim.
 
 ## 5. Communication ({{REPLY_LANGUAGE}})
@@ -72,16 +56,16 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 Before presenting work or proposing a commit, report each item as Pass / Fail / N/A.
 **Every Pass on items 2, 6 and 7 needs evidence** (command and result, branch name, files updated). A Pass without evidence counts as Fail.
 1. Asked clarifying questions if anything was unclear? (Pass/Fail/N/A)
-2. Tests, lint and type-check pass (format command run)? Evidence: test command from `docs/TESTING.md`, format, lint and type-check commands from section 1, and results (e.g. `make test` → 12/12, `make lint` → 0 errors, `tsc --noEmit` → 0 errors; a command "none" → write e.g. "type-check: none"). With a ticket, every test it lists appears in the output. (Pass/Fail/N/A — N/A only if no code changed)
+2. Tests, lint and type-check pass (format command run)? Evidence: test command from `docs/TESTING.md`, format, lint and type-check commands from `docs/DEVELOPMENT.md`, and results (e.g. `make test` → 12/12, `make lint` → 0 errors, `tsc --noEmit` → 0 errors; a command "none" → write e.g. "type-check: none"). With a ticket, every test it lists appears in the output. (Pass/Fail/N/A — N/A only if no code changed)
 3. No hardcoded secrets, keys or tokens? (Pass/Fail)
 4. No unapproved new dependency? (Pass/Fail)
 5. Asked permission before destructive or data-modifying actions? (Pass/Fail/N/A)
 6. Branch/commit follow Conventional Commits? Evidence: branch name and commit title. (Pass/Fail/N/A — N/A if no commit yet)
-7. `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/TESTING.md`, linked spec and ticket updated (after approval) if applicable? Evidence: files updated. (Pass/Fail/N/A)
+7. `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, linked spec and ticket updated (after approval) if applicable? Evidence: files updated. (Pass/Fail/N/A)
 8. Final response concise, clear, in {{REPLY_LANGUAGE}}? (Pass/Fail)
 
 ---
 
-## Project Decisions & Off-Limits
+## Off-Limits
 - **Do not touch without approval:** {{CRITICAL_ZONES}}
-- *(Validated architecture choices go in `docs/adr/`, or here only with my approval.)*
+- Validated architecture choices go in `docs/adr/`.

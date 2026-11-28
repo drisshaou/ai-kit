@@ -23,7 +23,7 @@ Analyze the current directory (`ls -la`, `git status`, config files: `package.js
 - **containers**: `Dockerfile`, `compose.yaml`/`compose.yml`/`docker-compose.yml`/`docker-compose.yaml`, `.devcontainer/`, and the declared services;
 - **installed runtime versions** of the stack (`node -v`, `python3 --version`…), to check before proposing a version;
 - **existing Git hooks**: `git config core.hooksPath`, `.git/hooks/` (except `*.sample`), `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`;
-- kit files already present (`CLAUDE.md`, `AGENTS.md`, `ROADMAP.md`, `.claude/settings.json`, `.claude/skills/`, `.codex/hooks.json`…).
+- kit files already present (`CLAUDE.md`, `AGENTS.md`, `ROADMAP.md`, `docs/DEVELOPMENT.md`, `.claude/settings.json`, `.claude/skills/`, `.codex/hooks.json`…).
 
 - **Reliable detection:** never pass `*` patterns or names that may not exist directly to `ls` (in zsh, one pattern with no match makes the whole command fail and hides the other results). List the directory once with `ls -a` (and `find . -maxdepth 3 -not -path './.git/*' -not -path '*/node_modules/*'` for subfolders), then look for the names above in that output.
 
@@ -41,17 +41,18 @@ End with a summary of the interview and wait for my validation.
 
 ## Phase 3: Generating the structure
 Once the summary is validated, generate, strictly following the templates:
-1. `CLAUDE.md` from `CLAUDE.tpl.md` (strictly < 150 lines). `{{CMD_FORMAT}}`, `{{CMD_LINT}}`, `{{CMD_TYPECHECK}}`: three separate commands (formatter such as Prettier or Black, linter, type-checker such as `tsc --noEmit` or mypy); a missing tool gives `none` (en) / `aucun` (fr), and installing one is a new dependency (dedicated ticket, after my approval). `{{CONTAINERS}}`: the tool and services, and where commands run (e.g. `Docker Compose (web, api), commands run in the containers`), or `none` / `aucun`.
-2. `AGENTS.md` from `AGENTS.tpl.md`.
-3. `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md` from their templates.
-4. `docs/TESTING.md` from `TESTING.tpl.md`, filled with the answers of the Tests and Containers parts.
-5. `.claude/settings.json` from `settings.tpl.json` (permissions adapted to the validated commands + `SessionStart` hook). **Remove every `allow` line whose command is unknown, empty, `none` or `aucun`**: an empty `{{CMD_TEST}}` would give `Bash( *)`.
-6. `.codex/hooks.json` from `codex-hooks.tpl.json`, and `.codex/rules/default.rules` from `codex-rules.tpl.rules`.
-7. **Workflow skills, in `<lang>`:** copy each folder of `~/.claude/templates/<lang>/skills/` into `.claude/skills/`, copy `~/.claude/templates/check-skill.sh` to `.claude/skills/learn-skill/scripts/check-skill.sh` (executable), then for each skill create the Codex link `ln -s ../../.claude/skills/<name> .agents/skills/<name>` and run `.claude/skills/learn-skill/scripts/check-skill.sh validate .claude/skills <name> --agents .agents/skills`. Give the output as evidence.
-8. `.githooks/pre-commit` from `pre-commit.tpl.sh`, made executable, then `git config core.hooksPath .githooks` — **only if no hook existed** (otherwise apply what was decided in Phase 2).
-9. The folders `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/` (with a `.gitkeep` in each empty folder).
-10. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.
-11. Add `.claude/settings.local.json` to the project's `.gitignore` (create the file if missing; if it exists, propose the addition and wait for my approval).
+1. `CLAUDE.md` from `CLAUDE.tpl.md` (strictly < 150 lines): rules only, no project facts.
+2. `docs/DEVELOPMENT.md` from `DEVELOPMENT.tpl.md` (stack, containers, folders, commands). `{{CMD_FORMAT}}`, `{{CMD_LINT}}`, `{{CMD_TYPECHECK}}`: three separate commands (formatter such as Prettier or Black, linter, type-checker such as `tsc --noEmit` or mypy); a missing tool gives `none` (en) / `aucun` (fr), and installing one is a new dependency (dedicated ticket, after my approval). `{{CONTAINERS}}`: the tool and services, and where commands run (e.g. `Docker Compose (web, api), commands run in the containers`), or `none` / `aucun`.
+3. `AGENTS.md` from `AGENTS.tpl.md`.
+4. `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md` from their templates.
+5. `docs/TESTING.md` from `TESTING.tpl.md`, filled with the answers of the Tests and Containers parts.
+6. `.claude/settings.json` from `settings.tpl.json` (permissions adapted to the validated commands + `SessionStart` hook). **Remove every `allow` line whose command is unknown, empty, `none` or `aucun`**: an empty `{{CMD_TEST}}` would give `Bash( *)`.
+7. `.codex/hooks.json` from `codex-hooks.tpl.json`, and `.codex/rules/default.rules` from `codex-rules.tpl.rules`.
+8. **Workflow skills, in `<lang>`:** copy each folder of `~/.claude/templates/<lang>/skills/` into `.claude/skills/`, copy `~/.claude/templates/check-skill.sh` to `.claude/skills/learn-skill/scripts/check-skill.sh` (executable), then for each skill create the Codex link `ln -s ../../.claude/skills/<name> .agents/skills/<name>` and run `.claude/skills/learn-skill/scripts/check-skill.sh validate .claude/skills <name> --agents .agents/skills`. Give the output as evidence.
+9. `.githooks/pre-commit` from `pre-commit.tpl.sh`, made executable, then `git config core.hooksPath .githooks` — **only if no hook existed** (otherwise apply what was decided in Phase 2).
+10. The folders `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/` (with a `.gitkeep` in each empty folder).
+11. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.
+12. Add `.claude/settings.local.json` to the project's `.gitignore` (create the file if missing; if it exists, propose the addition and wait for my approval).
 
 If one of these files already exists, do not overwrite it: propose the changes and wait for my approval.
 At the end, remind me that Codex will ask to approve the new hook once (`/hooks` in Codex).

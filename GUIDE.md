@@ -22,7 +22,7 @@ flowchart TD
             F1["CLAUDE.md<br/>rules"]
             F2["AGENTS.md<br/>relay for Codex"]
             F3["ROADMAP.md<br/>+ BACKLOG.md"]
-            F4["docs/TESTING.md"]
+            F4["docs/DEVELOPMENT.md<br/>+ docs/TESTING.md"]
             F5["CHANGELOG.md"]
         end
         subgraph FLOW["Workflow skills, copied into .claude/skills/"]
@@ -41,7 +41,7 @@ flowchart TD
 Four ideas to keep in mind:
 - **The kit is the single source**: you only change things in one place, the kit folder. Claude and Codex see the same global skill (`init-project`) through links.
 - **The project has its own skills, in its language**: `init-project` copies the 5 workflow skills into it, in English or French, along with the check script. The project thus works even on a machine where the kit is not installed.
-- **The project holds the memory**: `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/TESTING.md` and `CHANGELOG.md` keep progress on disk. This is what allows `/clear` between two tickets without losing anything.
+- **The project holds the memory**: `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` and `CHANGELOG.md` keep progress on disk. This is what allows `/clear` between two tickets without losing anything.
 - **Guardrails do not depend on the agents**: hooks, `pre-commit` and bans apply even if an agent forgets an instruction.
 
 ## 2. Glossary
@@ -53,7 +53,8 @@ Four ideas to keep in mind:
 | Agent | AI program working in your project: reads and writes files, runs commands. Here: Claude Code and Codex. |
 | Claude Code | Anthropic's agent, in a terminal (`claude`) or in the VS Code extension. |
 | Codex | OpenAI's agent, in a terminal (`codex`), extension or app. |
-| `CLAUDE.md` | Project rules, at the root. Claude reads it at the start of each session. Budget: 150 lines. |
+| `CLAUDE.md` | Rules about how the agent works, at the root (no project facts). Claude reads it at the start of each session. Budget: 150 lines. |
+| `docs/DEVELOPMENT.md` | Project facts the agent needs: stack, containers, folders, dev/format/lint/type-check/build commands. |
 | `AGENTS.md` | File read by Codex: points to `CLAUDE.md`, forbids reading `.env` and asks to report any refused command. |
 | Session | A conversation with an agent, from its launch to its closing or to `/clear`. |
 | `/clear` | Empties the conversation. Run between two tickets: each ticket starts from an empty context, which avoids paying for the previous tickets' history. |
@@ -138,6 +139,7 @@ A template is never run: the agent copies it into your project, replacing the `{
 | `ROADMAP.tpl.md` | `ROADMAP.md` | `init-project` | Once |
 | `BACKLOG.tpl.md` | `BACKLOG.md` | `init-project` | Once |
 | `CHANGELOG.tpl.md` | `CHANGELOG.md` | `init-project` | Once |
+| `DEVELOPMENT.tpl.md` | `docs/DEVELOPMENT.md` | `init-project` | Once |
 | `TESTING.tpl.md` | `docs/TESTING.md` | `init-project` | Once |
 | `ADR.tpl.md` | `docs/adr/001-stack-and-architecture.md` | `init-project` | Once, if relevant |
 | `settings.tpl.json` | `.claude/settings.json` | `init-project` | Once |
