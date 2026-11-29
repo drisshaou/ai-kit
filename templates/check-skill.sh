@@ -140,6 +140,8 @@ check_one() {
       fails+=("link: $link missing")
     elif [ ! -f "$link/SKILL.md" ]; then
       fails+=("link: $link broken")
+    elif [ "$(cd "$link" && pwd -P)" != "$(cd "$dir/$name" && pwd -P)" ]; then
+      fails+=("link: $link points to another skill ($(cd "$link" && pwd -P))")
     fi
   fi
 
@@ -176,7 +178,13 @@ fi
 
 total=0; failed=0
 for skill_dir in "$dir"/*/; do
-  [ -f "$skill_dir/SKILL.md" ] || continue
+  [ -d "$skill_dir" ] || continue
+  if [ ! -f "$skill_dir/SKILL.md" ]; then
+    # A skill folder without SKILL.md: deleted file or leftover folder.
+    total=$((total + 1)); failed=$((failed + 1))
+    echo "FAIL $(basename "$skill_dir"): SKILL.md not found (delete the folder to remove the skill)"
+    continue
+  fi
   name="$(basename "$skill_dir")"
   current="$(hash_file "$skill_dir/SKILL.md")"
   recorded="$(recorded_hash "$name")"
@@ -190,6 +198,16 @@ for skill_dir in "$dir"/*/; do
   echo "$out ($state)"
   budget_warn "${skill_dir%/}/SKILL.md" "$SKILL_MAX_LINES"
 done
+
+# Full check: a Codex link left behind by a deleted or renamed skill.
+if [ $changed -eq 0 ] && [ -n "$agents" ] && [ -d "$agents" ]; then
+  for link in "$agents"/*; do
+    [ -L "$link" ] || continue
+    [ -f "$dir/$(basename "$link")/SKILL.md" ] && continue
+    total=$((total + 1)); failed=$((failed + 1))
+    echo "FAIL $(basename "$link"): link: $link has no skill in $dir (delete the link)"
+  done
+fi
 
 if [ $total -eq 0 ]; then
   [ $changed -eq 1 ] || echo "0 skill to check"
