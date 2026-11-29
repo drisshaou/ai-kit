@@ -64,7 +64,7 @@ ai-kit/
     ├── codex-hooks.tpl.json     # .codex/hooks.json (hook SessionStart)
     ├── codex-rules.tpl.rules    # .codex/rules/default.rules (commandes interdites)
     ├── pre-commit.tpl.sh        # .githooks/pre-commit du projet
-    ├── en/                      # CLAUDE, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL
+    ├── en/                      # CLAUDE, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL, SKILL-RECORD
     │   └── skills/              # write-feature-spec, plan-spec-tickets, implement-ticket, prepare-pr, learn-skill
     └── fr/                      # mêmes fichiers, en français
         └── skills/
@@ -118,6 +118,7 @@ Aucun fichier existant n'est écrasé, et aucun outil de test n'est installé sa
 - Une branche par ticket (1 ticket = 1 branche = 1 PR), et chaque ticket laisse `main` fonctionnel.
 - Une nouvelle règle générique n'est inscrite dans `CLAUDE.md` **que sur autorisation explicite**.
 - `CLAUDE.md` est écrit en **style compact léger** (phrases courtes et complètes, sans remplissage) : environ 12 % de tokens en moins par session, à un niveau testé pour que les règles restent suivies. `learn-skill` écrit les nouvelles skills et règles dans ce style.
+- **Skill backlog :** l'agent note chaque friction (erreur répétée, procédure refaite à la main) dans un record de `docs/skill-backlog/to-evaluate/`, en comptant les occurrences d'une session à l'autre. À 2 occurrences, le record passe dans `ready/` et l'agent propose `/learn-skill`, qui part de ce record et le déplace dans `created/`.
 - La checklist exige une **preuve** pour chaque Pass vérifiable (commande de test + résultat, branche, fichiers modifiés). La commande de test est dans `docs/TESTING.md` ; celles de format, lint et type-check dans `docs/DEVELOPMENT.md`.
 - Compte rendu de fin de tour : ce qui a été fait, les fichiers modifiés, « Reports : … » (ou « aucun nouveau » / « none » selon la langue des réponses) et une seule question écrite. Jamais « fait » s'il manque une partie (« en partie » + ce qui manque). Un accord donné pour une suite d'actions vaut pour toute la suite.
 

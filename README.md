@@ -64,7 +64,7 @@ ai-kit/
     ├── codex-hooks.tpl.json     # .codex/hooks.json (SessionStart hook)
     ├── codex-rules.tpl.rules    # .codex/rules/default.rules (forbidden commands)
     ├── pre-commit.tpl.sh        # the project's .githooks/pre-commit
-    ├── en/                      # CLAUDE, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL
+    ├── en/                      # CLAUDE, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL, SKILL-RECORD
     │   └── skills/              # write-feature-spec, plan-spec-tickets, implement-ticket, prepare-pr, learn-skill
     └── fr/                      # same files, in French
         └── skills/
@@ -118,6 +118,7 @@ No existing file is overwritten, and no test tool is installed without your appr
 - One branch per ticket (1 ticket = 1 branch = 1 PR), and each ticket leaves `main` working.
 - A new generic rule is written in `CLAUDE.md` **only with explicit authorization**.
 - `CLAUDE.md` uses a **light compact style** (short complete sentences, no filler): about 12% fewer tokens per session, a level tested so rules are still followed. `learn-skill` writes new skills and rules in this style.
+- **Skill backlog:** the agent logs each friction (repeated mistake, procedure redone by hand) as a record in `docs/skill-backlog/to-evaluate/`, counting occurrences across sessions. At 2 occurrences the record moves to `ready/` and the agent suggests `/learn-skill`, which starts from it and moves it to `created/`.
 - The checklist requires **evidence** for each verifiable Pass (test command + result, branch, files changed). The test command is in `docs/TESTING.md`; the format, lint and type-check commands are in `docs/DEVELOPMENT.md`.
 - End-of-turn report: what was done, the files changed, "Reports : …" (or "none" / « aucun nouveau », depending on the reply language) and a single written question. Never "done" if a part is missing ("partly done" + what is missing). An approval given for a sequence of actions covers the whole sequence.
 

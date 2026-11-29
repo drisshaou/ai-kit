@@ -18,7 +18,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - **Tests:** follow `docs/TESTING.md`. A bug fix or feature comes with a test replaying the exact user behavior.
 - **Security:** NEVER hardcode passwords, API keys or tokens; use environment variables (`.env`).
 - **Dependencies:** new dependency, even when requested: first propose a solution without it if one exists, then wait for my approval.
-- **Continuous Learning:** after a repeated mistake or a complex recurring procedure, suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task.
+- **Continuous Learning:** when you fix a mistake or redo a procedure by hand, check the file names in `docs/skill-backlog/to-evaluate/` and `ready/`. Same friction → increment Occurrences and the date; otherwise create `to-evaluate/NNN-<slug>.md` from `SKILL-RECORD.tpl.md` (NNN = highest number of the three folders + 1). No approval needed; mention it in your summary. At 2 occurrences: `git mv` it to `ready/` and suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task.
 - **Skills:** in `.claude/skills/`, linked for Codex in `.agents/skills/`; checked automatically (session start hook and Git `pre-commit`).
 - **Workflow** (`$name` in Codex):
   1. `/write-feature-spec setup` → `docs/specs/00-setup.md` (technical base).
