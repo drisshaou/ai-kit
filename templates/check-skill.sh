@@ -91,10 +91,27 @@ check_one() {
   if [ "$(head -n1 "$file")" != "---" ]; then
     fails+=("frontmatter: missing opening ---")
   else
+    if ! awk 'NR > 1 && /^---[[:space:]]*$/ { found = 1; exit } END { exit !found }' "$file"; then
+      fails+=("frontmatter: missing closing ---")
+    fi
     fm="$(awk 'NR == 1 { next } /^---[[:space:]]*$/ { exit } { print }' "$file")"
-    grep -q '^name:' <<<"$fm"        || fails+=("frontmatter: missing name")
-    grep -q '^description:' <<<"$fm" || fails+=("frontmatter: missing description")
-    fm_name="$(sed -n 's/^name:[[:space:]]*//p' <<<"$fm" | head -n1 | tr -d '"'"'"' ')"
+    local key count value; fm_name=""
+    for key in name description; do
+      count="$(grep -c "^$key:" <<<"$fm")"
+      if [ "$count" -eq 0 ]; then
+        fails+=("frontmatter: missing $key")
+        continue
+      fi
+      [ "$count" -gt 1 ] && fails+=("frontmatter: duplicate key $key")
+      # Value without quotes or spaces; a block scalar (> or |) takes the next indented line.
+      value="$(sed -n "s/^$key:[[:space:]]*//p" <<<"$fm" | head -n1)"
+      if [[ "$value" =~ ^[\>\|][-+]?[[:space:]]*$ ]]; then
+        value="$(awk -v k="^$key:" '$0 ~ k { f = 1; next } f && /^[[:space:]]+[^[:space:]]/ { print; exit } f { exit }' <<<"$fm")"
+      fi
+      value="$(tr -d '"'"'"' \t' <<<"$value")"
+      [ -n "$value" ] || fails+=("frontmatter: empty $key")
+      [ "$key" = "name" ] && fm_name="$value"
+    done
     if [ -n "$fm_name" ] && [ "$fm_name" != "$name" ]; then
       fails+=("frontmatter: name '$fm_name' differs from folder '$name'")
     fi
