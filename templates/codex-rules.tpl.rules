@@ -6,6 +6,15 @@
 # or a .env in a subfolder such as `cat backend/.env` is not caught), and they do not cover
 # Codex's own file reading: AGENTS.md forbids .env too.
 
+# record.sh writes skill-backlog records in .git/ai-kit-agents and pushes them to main
+# (see CLAUDE.md, Continuous Learning): allowed without approval.
+prefix_rule(
+    pattern = [[".claude/skills/learn-skill/scripts/record.sh", "./.claude/skills/learn-skill/scripts/record.sh"]],
+    decision = "allow",
+    match = [".claude/skills/learn-skill/scripts/record.sh list active"],
+    not_match = ["git push origin main"],
+)
+
 prefix_rule(
     pattern = ["rm", ["-rf", "-fr", "-r"]],
     decision = "forbidden",

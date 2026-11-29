@@ -60,6 +60,7 @@ ai-kit/
 │   └── init-project/            # the kit's only global skill, bilingual
 └── templates/
     ├── check-skill.sh           # deterministic skill checks (copied into each project)
+    ├── record.sh                # skill-backlog records, pushed to main (copied into each project)
     ├── settings.tpl.json        # .claude/settings.json (permissions + SessionStart hook)
     ├── codex-hooks.tpl.json     # .codex/hooks.json (SessionStart hook)
     ├── codex-rules.tpl.rules    # .codex/rules/default.rules (forbidden commands)
@@ -114,11 +115,11 @@ No existing file is overwritten, and no test tool is installed without your appr
 5. **Prepare the Pull Request:** `prepare-pr` (diff audit, tests, documentation, PR description).
 
 ### Key rules of `CLAUDE.md`
-- Every project `.md` file is kept up to date, but each change is **proposed, then written after approval**. Three exceptions, done without waiting then reported: a postponed item under "Postponed / Incomplete" in `BACKLOG.md`, a skill-backlog record, and the Assignee line of a ticket. `CLAUDE.md` and skills never change without approval.
+- Every project `.md` file is kept up to date, but each change is **proposed, then written after approval**. Three exceptions, done without waiting then reported: a postponed item under "Postponed / Incomplete" in `BACKLOG.md`, a skill-backlog record (pushed to main by `record.sh`), and the Assignee line of a ticket. `CLAUDE.md` and skills never change without approval.
 - One branch per ticket (1 ticket = 1 branch = 1 PR), and each ticket leaves `main` working.
 - A new generic rule is written in `CLAUDE.md` **only with explicit authorization**.
 - `CLAUDE.md` uses a **light compact style** (short complete sentences, no filler): about 12% fewer tokens per session, a level tested so rules are still followed. `learn-skill` writes new skills and rules in this style.
-- **Skill backlog:** the agent logs each friction (repeated mistake, procedure redone by hand) as a record in `docs/skill-backlog/to-evaluate/`, counting occurrences across sessions. At 2 occurrences the record moves to `ready/` and the agent suggests `/learn-skill`, which starts from it and, once it is handled (skill, `CLAUDE.md` rule or dropped), moves it to `done/`. Changes to how agents work always get their own `chore(agents)` commits; `learn-skill` works on its own `chore/agents-<name>` branch and PR, between tickets. The session-start hook (startup, resume, `/clear`) lists the records waiting in `ready/`, so none is forgotten.
+- **Skill backlog:** the agent logs each friction (repeated mistake, procedure redone by hand) as a record in `docs/skill-backlog/to-evaluate/`, counting occurrences across sessions. It only judges the friction: `record.sh` numbers, dates and counts the record, and pushes it **directly to `main`** from a hidden worktree (`.git/ai-kit-agents`, limited to `docs/skill-backlog/`), so records never go through ticket branches and never conflict; the project `pre-commit` blocks records committed by hand. At 3 occurrences the record moves to `ready/` and the agent suggests `/learn-skill`, which starts from it, works on its own `chore/agents-<name>` branch and PR, and closes the record (skill, `CLAUDE.md` rule or dropped) into `done/`. Skills and `CLAUDE.md` still change only through a PR; changes to how agents work get their own `chore(agents)` commits. The session-start hook (startup, resume, `/clear`) lists the records waiting in `ready/` on `main`, so none is forgotten. Limit: if `main` is protected, the push is refused and `record.sh` says so (the record is kept locally).
 - The checklist requires **evidence** for each verifiable Pass (test command + result, branch, files changed). The test command is in `docs/TESTING.md`; the format, lint and type-check commands are in `docs/DEVELOPMENT.md`.
 - End-of-turn report: what was done, the files changed, "Reports : …" (or "none" / « aucun nouveau », depending on the reply language) and a single written question. Never "done" if a part is missing ("partly done" + what is missing). An approval given for a sequence of actions covers the whole sequence.
 

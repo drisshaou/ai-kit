@@ -123,7 +123,7 @@ Four ideas to keep in mind:
 | Acceptance criterion | Verifiable condition saying a ticket succeeded (AC1, AC2…). |
 | Definition of Done | List of what must be true to call it "done". |
 | ADR | Note recording an architecture decision and why it was made. |
-| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (2 occurrences, `learn-skill` suggested), `done/` (closed records with their result: skill, `CLAUDE.md` rule or dropped; read only when needed). |
+| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (3 occurrences, `learn-skill` suggested), `done/` (closed records with their result: skill, `CLAUDE.md` rule or dropped; read only when needed). Written only by `record.sh`, which pushes them straight to `main`. |
 | Pass/Fail checklist | End-of-work review. Each verifiable Pass gives its evidence (command + result, branch, files). |
 | "Reports : …" | Line of the report listing what is postponed (or "none" / « aucun nouveau », depending on the reply language). |
 | Conventional Commits | Commit message format: `type(scope): summary` (e.g. `feat(auth): add login`). |

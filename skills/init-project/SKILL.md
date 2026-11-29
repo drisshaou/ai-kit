@@ -14,7 +14,7 @@ Ask first, in both languages, two questions:
 2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session. Skip this question if `~/.claude/CLAUDE.md` already contains a `Reply in …` line: use it.
 
 The reply language is personal: in `CLAUDE.md`, `{{REPLY_LANGUAGE}}` is only the default for people who set none; fill it with the name of `<reply>` written in `<lang>` (fr project: « français » / « anglais »; en project: "French" / "English"). The project language is fixed once and never changes.
-- All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `check-skill.sh`) are in `~/.claude/templates/`.
+- All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `check-skill.sh`, `record.sh`) are in `~/.claude/templates/`.
 - If `<lang>` is **fr**, also ask for the language rule for code and commits (placeholder `{{CODE_LANGUAGE_RULE}}`).
 
 ## Phase 1: Context detection
@@ -48,7 +48,7 @@ Once the summary is validated, generate, strictly following the templates:
 5. `docs/TESTING.md` from `TESTING.tpl.md`, filled with the answers of the Tests and Containers parts.
 6. `.claude/settings.json` from `settings.tpl.json` (permissions adapted to the validated commands + `SessionStart` hook). **Remove every `allow` line whose command is unknown, empty, `none` or `aucun`**: an empty `{{CMD_TEST}}` would give `Bash( *)`.
 7. `.codex/hooks.json` from `codex-hooks.tpl.json`, and `.codex/rules/default.rules` from `codex-rules.tpl.rules`.
-8. **Workflow skills, in `<lang>`:** copy each folder of `~/.claude/templates/<lang>/skills/` into `.claude/skills/`, copy `~/.claude/templates/check-skill.sh` to `.claude/skills/learn-skill/scripts/check-skill.sh` (executable), then for each skill create the Codex link `ln -s ../../.claude/skills/<name> .agents/skills/<name>` and run `.claude/skills/learn-skill/scripts/check-skill.sh validate .claude/skills <name> --agents .agents/skills`. Give the output as evidence.
+8. **Workflow skills, in `<lang>`:** copy each folder of `~/.claude/templates/<lang>/skills/` into `.claude/skills/`, copy `~/.claude/templates/check-skill.sh` and `~/.claude/templates/record.sh` to `.claude/skills/learn-skill/scripts/` (executable), then for each skill create the Codex link `ln -s ../../.claude/skills/<name> .agents/skills/<name>` and run `.claude/skills/learn-skill/scripts/check-skill.sh validate .claude/skills <name> --agents .agents/skills`. Give the output as evidence.
 9. `.githooks/pre-commit` from `pre-commit.tpl.sh`, made executable, then `git config core.hooksPath .githooks` — **only if no hook existed** (otherwise apply what was decided in Phase 2).
 10. The folders `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/`, `docs/skill-backlog/to-evaluate/`, `docs/skill-backlog/ready/`, `docs/skill-backlog/done/` (with a `.gitkeep` in each empty folder).
 11. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.

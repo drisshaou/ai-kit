@@ -6,10 +6,11 @@ disable-model-invocation: true
 
 # learn-skill
 
-Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it. If `docs/skill-backlog/ready/` holds records, start from the one I name (or propose them to me): its trigger, problem and expected skill are your starting point.
+Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it. If `R list ready` returns records, start from the one I name (or propose them to me): read it with `cat "$(R path <id>)"` (the copy in `docs/skill-backlog/` may be behind main); its trigger, problem and expected skill are your starting point.
 
 In this skill, `CHECK` means the verification script copied into the project:
 `.claude/skills/learn-skill/scripts/check-skill.sh` (run from the repository root).
+`R` means `.claude/skills/learn-skill/scripts/record.sh`: it reads and closes records directly on main.
 `KIT` means the kit folder: `KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`.
 
 ## Step 1: Diagnosis & choice of medium
@@ -46,7 +47,6 @@ Show me the exact text, the chosen medium and **the full destination path**. **W
 ## Step 5: Creation and check
 After authorization, for a project skill or a rule, work on a dedicated branch:
 - `git status` must be clean; otherwise stop and propose to finish or commit the current ticket first.
-- If you start from a record, it must already be on `main` (the ticket's PR merged); otherwise tell me and wait.
 - Create `chore/agents-<name>` from the up-to-date main branch.
 
 - **Rule**: add it to `CLAUDE.md` (which must stay under 150 lines).
@@ -61,10 +61,10 @@ After authorization, for a project skill or a rule, work on a dedicated branch:
 
 Give the script output as evidence. If it contains `FAIL`, fix only the reported items, show me the fix and wait for my approval before running it again.
 
-**Closing the record** (if you started from one): fill its "Result" line and move it with `mv` from `docs/skill-backlog/ready/` to `docs/skill-backlog/done/`, in all three cases: `skill <name>` once the output is `PASS`; `rule in CLAUDE.md` once the rule is added; `dropped (<reason>)` if I refuse the proposal in step 4 (duplicate, not useful, bug already fixed).
+**Closing the record** (if you started from one): `R close <id> "<result>"` fills its "Result" line, moves it to `done/` and pushes it to main, in all three cases: `skill <name> (PR #<n>)` once the PR is opened; `rule in CLAUDE.md (PR #<n>)` likewise; `dropped (<reason>)` if I refuse the proposal in step 4 (duplicate, not useful, bug already fixed). Never edit or commit the record by hand.
 
 ## Step 6: Commit (and push for a global skill)
 Once the output is `PASS`, propose the commit and wait for my approval (an approval for "commit then push" covers both):
-- **Project skill or rule**: commit on the `chore/agents-<name>` branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>` and `.claude/skills/.validated` (or `CLAUDE.md` for a rule), plus `git add docs/skill-backlog/` for the closed record. The project `pre-commit` checks the skill again. Then propose the push and a dedicated PR (`gh pr create`, after my approval).
-- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push. A closed record stays in the project repository: commit it there with `git add docs/skill-backlog/`, on a `chore/agents-<name>` branch as above.
-- Commit title: `chore(agents): add skill <name>` (or `add rule …`, `drop record NNN`).
+- **Project skill or rule**: commit on the `chore/agents-<name>` branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>` and `.claude/skills/.validated` (or `CLAUDE.md` for a rule). The project `pre-commit` checks the skill again. Then propose the push and a dedicated PR (`gh pr create`, after my approval).
+- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push.
+- Commit title: `chore(agents): add skill <name>` (or `add rule …`).
