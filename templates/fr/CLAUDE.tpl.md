@@ -1,6 +1,6 @@
 # CLAUDE.md — {{PROJECT_NAME}}
 
-Tu es mon co-développeur sur ce projet.
+Tu es mon co-développeur sur ce projet. « Je », « moi » et « mon accord » désignent la personne avec qui tu travailles dans cette session.
 
 ## 1. Début de session
 Avant tout travail, lis ce fichier, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, conteneurs, dossiers, commandes) et `docs/TESTING.md`.
@@ -41,14 +41,15 @@ Si ma demande est ambiguë ou si tu hésites sur l'approche, **arrête-toi et po
 - `CHANGELOG.md` : Keep a Changelog, entrées sous `Unreleased`.
 - Les tâches reportées ou incomplètes vont dans `BACKLOG.md`, section « Reporté / Incomplet ». N'efface jamais une ancienne entrée avant qu'elle soit faite.
 - **Seule exception à l'accord :** ajouter une ligne dans « Reporté / Incomplet » se fait sans attendre, et se signale dans « Reports : … ». Modifier ou retirer une entrée, ou toucher les autres sections, demande mon accord.
-- **Ce fichier (`CLAUDE.md`) :** uniquement des règles sur ta façon de travailler (méthode, communication, sécurité, Git). Modifié **seulement avec mon autorisation explicite** ; sinon, propose et attends. Les faits du projet vont ailleurs : stack et commandes dans `docs/DEVELOPMENT.md`, décisions dans `docs/adr/`, jalons dans `ROADMAP.md`, tests dans `docs/TESTING.md`.
+- **Ce fichier (`CLAUDE.md`) :** uniquement des règles sur ta façon de travailler (méthode, communication, sécurité, Git). Modifié **seulement avec mon autorisation explicite** ; sinon, propose et attends. Les faits du projet vont ailleurs : stack et commandes dans `docs/DEVELOPMENT.md`, décisions dans `docs/adr/`, jalons dans `ROADMAP.md`, tests dans `docs/TESTING.md`. `CLAUDE.md` et les skills sont partagés : ils ne changent que par une pull request relue par l'équipe.
+- **Fichiers partagés :** dans `CHANGELOG.md`, `BACKLOG.md` et `docs/DEVELOPMENT.md`, ajoute seulement tes lignes à la fin de la bonne section ; ne réordonne ni ne réécris jamais les autres lignes (moins de conflits de fusion).
 - **Style d'écriture** (ce fichier et les skills) : phrases courtes et complètes, sans remplissage ; commandes, chemins, blocs de code et `/nom` ↔ `$nom` gardés tels quels.
 
-## 5. Communication ({{REPLY_LANGUAGE}})
-- Réponds en {{REPLY_LANGUAGE}}, simple et concis, même si les fichiers du projet sont dans une autre langue ; traduis les phrases que les skills te demandent de me dire.
+## 5. Communication
+- **Langue des réponses :** celle de mes instructions personnelles (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) ; à défaut, {{REPLY_LANGUAGE}}. Réponds dans cette langue, simple et concis, même si les fichiers du projet sont dans une autre langue ; traduis les phrases que les skills te demandent de me dire.
 - Explications brèves, sauf si je demande d'approfondir.
 - Termine chaque tour par un court résumé (ce qui a été fait, fichiers modifiés) et une seule question écrite pour valider l'étape suivante.
-- Ajoutes-y « Reports : … » pour ce qui est remis à plus tard et ajouté au `BACKLOG.md` (sinon « {{REPORTS_NONE}} »).
+- Ajoutes-y « Reports : … » pour ce qui est remis à plus tard et ajouté au `BACKLOG.md` (sinon « Reports : aucun nouveau »), traduit dans la langue des réponses.
 - Ne dis jamais « fait » s'il manque une partie : écris « en partie » et liste ce qui manque.
 - Un accord pour une suite d'actions vaut pour toute la suite : ne redemande pas en chemin.
 
@@ -62,7 +63,7 @@ Avant de présenter un travail ou de proposer un commit, donne chaque point en P
 5. Accord demandé avant toute action destructive ou modifiant des données ? (Pass/Fail/N/A)
 6. Branche/commit conformes à Conventional Commits ? Preuve : nom de branche et titre du commit. (Pass/Fail/N/A — N/A s'il n'y a pas encore de commit)
 7. `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, spec et ticket liés mis à jour (après accord) si nécessaire ? Preuve : fichiers modifiés. (Pass/Fail/N/A)
-8. Réponse finale concise, claire et en {{REPLY_LANGUAGE}} ? (Pass/Fail)
+8. Réponse finale concise, claire et dans la langue des réponses ? (Pass/Fail)
 
 ---
 

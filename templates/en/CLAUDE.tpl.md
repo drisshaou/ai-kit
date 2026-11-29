@@ -1,6 +1,6 @@
 # CLAUDE.md — {{PROJECT_NAME}}
 
-You are my co-developer on this project.
+You are my co-developer on this project. "I", "me" and "my approval" mean the person you are working with in this session.
 
 ## 1. Session Start
 Before any work, read this file, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md`.
@@ -41,14 +41,15 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - `CHANGELOG.md`: Keep a Changelog, entries under `Unreleased`.
 - Postponed or incomplete tasks go in `BACKLOG.md` under "Postponed / Incomplete". Never delete an older entry until done.
 - **Only exception to approval:** adding a line under "Postponed / Incomplete" is done without waiting, and reported in "Reports : …". Editing or removing an entry, or other sections, needs approval.
-- **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`.
+- **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`. `CLAUDE.md` and skills are shared: they change only through a pull request reviewed by the team.
+- **Shared files:** in `CHANGELOG.md`, `BACKLOG.md` and `docs/DEVELOPMENT.md`, only add your lines at the end of the right section; never reorder or rewrite other lines (fewer merge conflicts).
 - **Writing style** (this file and skills): short complete sentences, no filler; keep commands, paths, code blocks and `/name` ↔ `$name` verbatim.
 
-## 5. Communication ({{REPLY_LANGUAGE}})
-- Reply in plain, concise {{REPLY_LANGUAGE}}, even if project files are in another language; translate sentences the skills ask you to tell me.
+## 5. Communication
+- **Reply language:** the one set in my personal instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`); if none, {{REPLY_LANGUAGE}}. Reply in it, plain and concise, even if project files are in another language; translate sentences the skills ask you to tell me.
 - Brief explanations unless asked for depth.
 - End each turn with a short summary (what was done, files updated) and a single written question to validate the next step.
-- In it, add "Reports : …" for what is postponed and added to `BACKLOG.md` (otherwise "{{REPORTS_NONE}}").
+- In it, add "Reports : …" for what is postponed and added to `BACKLOG.md` (otherwise "Reports: none"), translated into the reply language.
 - Never say "done" if a part is missing: say "partly done" and list what is missing.
 - An approval for a sequence of actions covers the whole sequence: do not ask again along the way.
 
@@ -62,7 +63,7 @@ Before presenting work or proposing a commit, report each item as Pass / Fail / 
 5. Asked permission before destructive or data-modifying actions? (Pass/Fail/N/A)
 6. Branch/commit follow Conventional Commits? Evidence: branch name and commit title. (Pass/Fail/N/A — N/A if no commit yet)
 7. `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, linked spec and ticket updated (after approval) if applicable? Evidence: files updated. (Pass/Fail/N/A)
-8. Final response concise, clear, in {{REPLY_LANGUAGE}}? (Pass/Fail)
+8. Final response concise, clear, in the reply language? (Pass/Fail)
 
 ---
 

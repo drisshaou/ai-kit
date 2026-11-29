@@ -11,7 +11,7 @@ disable-model-invocation: true
 Lis `CLAUDE.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, ce ticket et la section de la spec liée.
 
 1. **Clarifier d'abord :** si un point est ambigu, arrête-toi et pose tes questions avant de coder. Si le statut de `docs/TESTING.md` est « Non installé » (et que ce ticket n'est pas celui de sa mise en place), arrête-toi aussi : propose d'abord le ticket de mise en place de l'outil de test.
-2. **Branche Git :** crée la branche conforme (`feat/...`, `fix/...`, `refactor/...`) depuis la branche principale à jour.
+2. **Branche Git :** si le ticket est assigné à quelqu'un d'autre, ou si sa branche existe déjà sur le dépôt distant (`git ls-remote --heads origin <branche>`), arrête-toi et préviens-moi. Sinon, écris mon nom dans la ligne « Assigné à » du ticket et crée la branche conforme (`feat/...`, `fix/...`, `refactor/...`) depuis la branche principale à jour.
 3. **Tests :** écris les tests listés dans la section « Tests à écrire » du ticket, en suivant `docs/TESTING.md`.
 4. **Implémentation :** code la solution la plus simple qui répond strictement aux critères d'acceptation.
 5. **Vérification :** lance la commande de format, puis la commande de test de `docs/TESTING.md` et les commandes de lint et de type-check de `docs/DEVELOPMENT.md` ; ne corrige jamais le formatage à la main. Garde chaque commande exacte et son résultat pour la checklist.

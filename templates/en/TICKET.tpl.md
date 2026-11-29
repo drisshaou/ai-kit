@@ -3,6 +3,7 @@
 - **Linked spec:** `docs/specs/{{SPEC_FILE}}` (Section {{SECTION}})
 - **Milestone:** {{MILESTONE}}
 - **Suggested branch:** `{{TYPE}}/{{SLUG}}`
+- **Assignee:** {{ASSIGNEE}}
 
 ## Technical Scope
 - Impacted files / layers: {{FILES_OR_LAYERS}}
