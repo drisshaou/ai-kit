@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # learn-skill
 
-Analyse la session en cours (l'erreur, la correction ou la procédure complexe rencontrée). Sujet : celui donné par l'utilisateur après le nom de la skill ; s'il n'y en a pas, déduis-le de la session et fais-le-moi confirmer.
+Analyse la session en cours (l'erreur, la correction ou la procédure complexe rencontrée). Sujet : celui donné par l'utilisateur après le nom de la skill ; s'il n'y en a pas, déduis-le de la session et fais-le-moi confirmer. Si `docs/skill-backlog/ready/` contient des records, pars de celui que je nomme (ou propose-les-moi) : son déclencheur, son problème et la skill attendue sont ton point de départ.
 
 Dans cette skill, `CHECK` désigne le script de vérification copié dans le projet :
 `.claude/skills/learn-skill/scripts/check-skill.sh` (à lancer depuis la racine du dépôt).
@@ -57,8 +57,10 @@ Après autorisation :
 
 Donne la sortie du script comme preuve. Si elle contient `FAIL`, corrige uniquement les points signalés, montre-moi la correction et attends mon accord avant de relancer.
 
+Si tu es parti d'un record : une fois la sortie en `PASS`, remplis sa ligne « Skill créée » et fais un `git mv` de `docs/skill-backlog/ready/` vers `docs/skill-backlog/created/`.
+
 ## Étape 6 : Commit (et push pour une skill globale)
 Une fois la sortie en `PASS`, propose le commit et attends mon accord (un accord pour « commit puis push » vaut pour les deux) :
-- **Skill projet** : commit dans le dépôt du projet, sur la branche en cours, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>` et `.claude/skills/.validated`. Le `pre-commit` du projet revérifie la skill. Pas de push direct : la skill part avec la PR en cours.
-- **Skill globale** : commit dans le dépôt du kit (`git -C "$KIT" …`), avec `skills/<nom>/` et `skills/.validated`. Le `pre-commit` du kit revérifie la skill. Puis, si le dépôt du kit a un remote (`git -C "$KIT" remote`), propose le push.
+- **Skill projet** : commit dans le dépôt du projet, sur la branche en cours, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>`, `.claude/skills/.validated` et le record déplacé, s'il y en a un. Le `pre-commit` du projet revérifie la skill. Pas de push direct : la skill part avec la PR en cours.
+- **Skill globale** : commit dans le dépôt du kit (`git -C "$KIT" …`), avec `skills/<nom>/` et `skills/.validated`. Le `pre-commit` du kit revérifie la skill. Puis, si le dépôt du kit a un remote (`git -C "$KIT" remote`), propose le push. Un record déplacé reste dans le dépôt du projet : commite-le là, sur la branche en cours.
 - Titre du commit au format Conventional Commits (ex. `feat(skills): add <nom>`).

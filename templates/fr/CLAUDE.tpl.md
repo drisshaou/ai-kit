@@ -18,7 +18,7 @@ Si ma demande est ambiguë ou si tu hésites sur l'approche, **arrête-toi et po
 - **Tests :** suis `docs/TESTING.md`. Une correction de bug ou une fonctionnalité s'accompagne d'un test qui rejoue exactement le comportement de l'utilisateur.
 - **Sécurité :** ne JAMAIS écrire en dur de mot de passe, clé d'API ou token ; utilise des variables d'environnement (`.env`).
 - **Dépendances :** nouvelle dépendance, même demandée : propose d'abord une solution sans dépendance si elle existe, puis attends mon accord.
-- **Apprentissage continu :** après une erreur répétée ou une procédure complexe récurrente, propose `/learn-skill` (`$learn-skill` dans Codex) à la fin de la tâche.
+- **Apprentissage continu :** quand tu corriges une erreur ou refais une procédure à la main, regarde les noms de fichiers de `docs/skill-backlog/to-evaluate/` et `ready/`. Même friction → incrémente Occurrences et la date ; sinon crée `to-evaluate/NNN-<slug>.md` d'après `SKILL-RECORD.tpl.md` (NNN = plus grand numéro des trois dossiers + 1). Sans accord ; signale-le dans ton résumé. À 2 occurrences : `git mv` vers `ready/` et propose `/learn-skill` (`$learn-skill` dans Codex) à la fin de la tâche.
 - **Skills :** dans `.claude/skills/`, liées pour Codex dans `.agents/skills/` ; vérifiées automatiquement (hook de début de session et `pre-commit` Git).
 - **Workflow** (`$nom` dans Codex) :
   1. `/write-feature-spec setup` → `docs/specs/00-setup.md` (socle technique).

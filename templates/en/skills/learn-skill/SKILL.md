@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # learn-skill
 
-Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it.
+Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it. If `docs/skill-backlog/ready/` holds records, start from the one I name (or propose them to me): its trigger, problem and expected skill are your starting point.
 
 In this skill, `CHECK` means the verification script copied into the project:
 `.claude/skills/learn-skill/scripts/check-skill.sh` (run from the repository root).
@@ -57,8 +57,10 @@ After authorization:
 
 Give the script output as evidence. If it contains `FAIL`, fix only the reported items, show me the fix and wait for my approval before running it again.
 
+If you started from a record: once the output is `PASS`, fill its "Created skill" line and `git mv` it from `docs/skill-backlog/ready/` to `docs/skill-backlog/created/`.
+
 ## Step 6: Commit (and push for a global skill)
 Once the output is `PASS`, propose the commit and wait for my approval (an approval for "commit then push" covers both):
-- **Project skill**: commit in the project repository, on the current branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>` and `.claude/skills/.validated`. The project `pre-commit` checks the skill again. No direct push: the skill ships with the current PR.
-- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push.
+- **Project skill**: commit in the project repository, on the current branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>`, `.claude/skills/.validated` and the moved record, if any. The project `pre-commit` checks the skill again. No direct push: the skill ships with the current PR.
+- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push. A moved record stays in the project repository: commit it there, on the current branch.
 - Commit title in Conventional Commits format (e.g. `feat(skills): add <name>`).

@@ -123,6 +123,7 @@ Quatre idées à retenir :
 | Critère d'acceptation | Condition vérifiable qui dit qu'un ticket est réussi (CA1, CA2…). |
 | Definition of Done | Liste de ce qui doit être vrai pour dire « fini ». |
 | ADR | Note qui garde une décision d'architecture et pourquoi elle a été prise. |
+| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (2 occurrences, `learn-skill` proposée), `created/` (historique, lu seulement si besoin). |
 | Checklist Pass/Fail | Bilan de fin de travail. Chaque Pass vérifiable donne sa preuve (commande + résultat, branche, fichiers). |
 | « Reports : … » | Ligne du compte rendu qui liste ce qui est remis à plus tard (ou « aucun nouveau » / « none », selon la langue des réponses). |
 | Conventional Commits | Format des messages de commit : `type(scope): résumé` (ex. `feat(auth): add login`). |
