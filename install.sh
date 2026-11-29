@@ -13,7 +13,7 @@ BACKUP_DIR="$HOME/.ai-kit-backup"       # sauvegardes, hors des dossiers lus par
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 # Remplace $dst par un lien vers $src.
-# Un dossier ou fichier existant est déplacé dans ~/.ai-kit-backup/<date>/<$3>, hors des dossiers
+# Un lien vers ce kit est simplement remplacé. Un dossier, un fichier ou un lien vers autre chose est déplacé dans ~/.ai-kit-backup/<date>/<$3>, hors des dossiers
 # de skills : une sauvegarde laissée dans ~/.claude/skills serait chargée comme une skill en double.
 link_path() {
   local src="$1"
@@ -21,9 +21,9 @@ link_path() {
   local rel="$3"
   local saved="$BACKUP_DIR/$STAMP/$rel"
 
-  if [ -L "$dst" ]; then
-    rm "$dst"
-  elif [ -e "$dst" ]; then
+  if [ -L "$dst" ] && [[ "$(readlink "$dst")" == "$KIT_DIR/"* ]]; then
+    rm "$dst"   # lien déjà vers ce kit : rien à sauvegarder
+  elif [ -e "$dst" ] || [ -L "$dst" ]; then   # dossier, fichier ou lien qui n'est pas au kit
     mkdir -p "$(dirname "$saved")"
     mv "$dst" "$saved"
     echo "Sauvegarde de l'existant : $dst -> $saved"
@@ -55,7 +55,7 @@ remove_kit_links() {
 # Propose de remettre la sauvegarde $1 à l'emplacement $2, seulement s'il est libre.
 offer_restore() {
   local backup="$1" target="$2" answer
-  [ -e "$backup" ] || return 0
+  [ -e "$backup" ] || [ -L "$backup" ] || return 0
   if [ -e "$target" ] || [ -L "$target" ]; then
     echo "Sauvegarde conservée (emplacement occupé) : $backup"
     return 0
