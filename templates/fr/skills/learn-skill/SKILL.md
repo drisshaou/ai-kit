@@ -44,7 +44,11 @@ Un appel de skill s'écrit toujours entre backticks : `` `/<nom>` `` et `` `$<no
 Montre-moi le texte exact, le support choisi et **le chemin complet de destination**. **N'écris rien tant que je ne l'ai pas autorisé explicitement.**
 
 ## Étape 5 : Création et vérification
-Après autorisation :
+Après autorisation, pour une skill projet ou une règle, travaille sur une branche dédiée :
+- `git status` doit être propre ; sinon arrête-toi et propose de finir ou commiter le ticket en cours d'abord.
+- Si tu pars d'un record, il doit déjà être sur `main` (PR du ticket fusionnée) ; sinon dis-le-moi et attends.
+- Crée `chore/agents-<nom>` depuis la branche principale à jour.
+
 - **Règle** : ajoute-la à `CLAUDE.md` (qui doit rester < 150 lignes).
 - **Skill projet** (depuis la racine du dépôt) :
   1. écris `.claude/skills/<nom>/SKILL.md` ;
@@ -57,10 +61,10 @@ Après autorisation :
 
 Donne la sortie du script comme preuve. Si elle contient `FAIL`, corrige uniquement les points signalés, montre-moi la correction et attends mon accord avant de relancer.
 
-**Clôture du record** (si tu es parti d'un record) : remplis sa ligne « Résultat » et fais un `git mv` de `docs/skill-backlog/ready/` vers `docs/skill-backlog/done/`, dans les trois cas : `skill <nom>` une fois la sortie en `PASS` ; `règle dans CLAUDE.md` une fois la règle ajoutée ; `abandonnée (<raison>)` si je refuse la proposition à l'étape 4 (doublon, inutile, bug déjà corrigé).
+**Clôture du record** (si tu es parti d'un record) : remplis sa ligne « Résultat » et déplace-le avec `mv` de `docs/skill-backlog/ready/` vers `docs/skill-backlog/done/`, dans les trois cas : `skill <nom>` une fois la sortie en `PASS` ; `règle dans CLAUDE.md` une fois la règle ajoutée ; `abandonnée (<raison>)` si je refuse la proposition à l'étape 4 (doublon, inutile, bug déjà corrigé).
 
 ## Étape 6 : Commit (et push pour une skill globale)
 Une fois la sortie en `PASS`, propose le commit et attends mon accord (un accord pour « commit puis push » vaut pour les deux) :
-- **Skill projet** : commit dans le dépôt du projet, sur la branche en cours, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>`, `.claude/skills/.validated` et le record déplacé, s'il y en a un. Le `pre-commit` du projet revérifie la skill. Pas de push direct : la skill part avec la PR en cours.
-- **Skill globale** : commit dans le dépôt du kit (`git -C "$KIT" …`), avec `skills/<nom>/` et `skills/.validated`. Le `pre-commit` du kit revérifie la skill. Puis, si le dépôt du kit a un remote (`git -C "$KIT" remote`), propose le push. Un record déplacé reste dans le dépôt du projet : commite-le là, sur la branche en cours.
-- Titre du commit au format Conventional Commits (ex. `feat(skills): add <nom>`).
+- **Skill projet ou règle** : commit sur la branche `chore/agents-<nom>`, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>` et `.claude/skills/.validated` (ou `CLAUDE.md` pour une règle), plus `git add docs/skill-backlog/` pour le record clos. Le `pre-commit` du projet revérifie la skill. Puis propose le push et une PR dédiée (`gh pr create`, après mon accord).
+- **Skill globale** : commit dans le dépôt du kit (`git -C "$KIT" …`), avec `skills/<nom>/` et `skills/.validated`. Le `pre-commit` du kit revérifie la skill. Puis, si le dépôt du kit a un remote (`git -C "$KIT" remote`), propose le push. Un record clos reste dans le dépôt du projet : commite-le là avec `git add docs/skill-backlog/`, sur une branche `chore/agents-<nom>` comme ci-dessus.
+- Titre du commit : `chore(agents): add skill <nom>` (ou `add rule …`, `drop record NNN`).

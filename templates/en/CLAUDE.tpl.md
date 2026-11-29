@@ -18,7 +18,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - **Tests:** follow `docs/TESTING.md`. A bug fix or feature comes with a test replaying the exact user behavior.
 - **Security:** NEVER hardcode passwords, API keys or tokens; use environment variables (`.env`).
 - **Dependencies:** new dependency, even when requested: first propose a solution without it if one exists, then wait for my approval.
-- **Continuous Learning:** when you fix a mistake or redo a procedure by hand, check the file names in `docs/skill-backlog/to-evaluate/` and `ready/`. Same friction → increment Occurrences and the date; otherwise create `to-evaluate/NNN-<slug>.md` from `SKILL-RECORD.tpl.md` (NNN = highest number of the three folders + 1). No approval needed; mention it in your summary. At 2 occurrences: `git mv` it to `ready/` and suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task.
+- **Continuous Learning:** when you fix a mistake or redo a procedure by hand, check the file names in `docs/skill-backlog/to-evaluate/` and `ready/`. Same friction → increment Occurrences and the date; otherwise create `to-evaluate/NNN-<slug>.md` from `SKILL-RECORD.tpl.md` (NNN = highest number of the three folders + 1). No approval needed; mention it in your summary. At 2 occurrences: move it to `ready/` with `mv` and suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task.
 - **Skills:** in `.claude/skills/`, linked for Codex in `.agents/skills/`; checked automatically (session start hook and Git `pre-commit`).
 - **Workflow** (`$name` in Codex):
   1. `/write-feature-spec setup` → `docs/specs/00-setup.md` (technical base).
@@ -32,6 +32,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
   - **Branches:** one per ticket (1 ticket = 1 branch = 1 PR): `feat/<short-name>`, `fix/<short-name>`, `refactor/<short-name>`
   - **Commits:** `type(scope): summary` (imperative, max 72 chars, no final period)
   - **Types:** `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`
+  - **Agent changes apart:** changes to how agents work (`.claude/skills/`, `.agents/skills/`, `CLAUDE.md`, `docs/skill-backlog/`) always go in their own commits, never mixed with code: `chore(agents): <summary>`. For records, stage the whole folder: `git add docs/skill-backlog/`.
 
 ## 4. Project Documentation (approval required)
 - Keep up to date: `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`.

@@ -44,7 +44,11 @@ A skill call is always written between backticks: `` `/<name>` `` and `` `$<name
 Show me the exact text, the chosen medium and **the full destination path**. **Write nothing until I have explicitly authorized it.**
 
 ## Step 5: Creation and check
-After authorization:
+After authorization, for a project skill or a rule, work on a dedicated branch:
+- `git status` must be clean; otherwise stop and propose to finish or commit the current ticket first.
+- If you start from a record, it must already be on `main` (the ticket's PR merged); otherwise tell me and wait.
+- Create `chore/agents-<name>` from the up-to-date main branch.
+
 - **Rule**: add it to `CLAUDE.md` (which must stay under 150 lines).
 - **Project skill** (from the repository root):
   1. write `.claude/skills/<name>/SKILL.md`;
@@ -57,10 +61,10 @@ After authorization:
 
 Give the script output as evidence. If it contains `FAIL`, fix only the reported items, show me the fix and wait for my approval before running it again.
 
-**Closing the record** (if you started from one): fill its "Result" line and `git mv` it from `docs/skill-backlog/ready/` to `docs/skill-backlog/done/`, in all three cases: `skill <name>` once the output is `PASS`; `rule in CLAUDE.md` once the rule is added; `dropped (<reason>)` if I refuse the proposal in step 4 (duplicate, not useful, bug already fixed).
+**Closing the record** (if you started from one): fill its "Result" line and move it with `mv` from `docs/skill-backlog/ready/` to `docs/skill-backlog/done/`, in all three cases: `skill <name>` once the output is `PASS`; `rule in CLAUDE.md` once the rule is added; `dropped (<reason>)` if I refuse the proposal in step 4 (duplicate, not useful, bug already fixed).
 
 ## Step 6: Commit (and push for a global skill)
 Once the output is `PASS`, propose the commit and wait for my approval (an approval for "commit then push" covers both):
-- **Project skill**: commit in the project repository, on the current branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>`, `.claude/skills/.validated` and the moved record, if any. The project `pre-commit` checks the skill again. No direct push: the skill ships with the current PR.
-- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push. A moved record stays in the project repository: commit it there, on the current branch.
-- Commit title in Conventional Commits format (e.g. `feat(skills): add <name>`).
+- **Project skill or rule**: commit on the `chore/agents-<name>` branch, with `.claude/skills/<name>/`, the link `.agents/skills/<name>` and `.claude/skills/.validated` (or `CLAUDE.md` for a rule), plus `git add docs/skill-backlog/` for the closed record. The project `pre-commit` checks the skill again. Then propose the push and a dedicated PR (`gh pr create`, after my approval).
+- **Global skill**: commit in the kit repository (`git -C "$KIT" …`), with `skills/<name>/` and `skills/.validated`. The kit `pre-commit` checks the skill again. Then, if the kit repository has a remote (`git -C "$KIT" remote`), propose the push. A closed record stays in the project repository: commit it there with `git add docs/skill-backlog/`, on a `chore/agents-<name>` branch as above.
+- Commit title: `chore(agents): add skill <name>` (or `add rule …`, `drop record NNN`).
