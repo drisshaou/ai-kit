@@ -11,7 +11,7 @@ disable-model-invocation: true
 Read `CLAUDE.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, this ticket and the section of the linked spec.
 
 1. **Clarify first:** if anything is ambiguous, stop and ask your questions before coding. If the status in `docs/TESTING.md` is "Not installed" (and this ticket is not the one that sets it up), stop as well: first propose the ticket that sets up the test tool.
-2. **Git branch:** create the compliant branch (`feat/...`, `fix/...`, `refactor/...`) from the up-to-date main branch.
+2. **Git branch:** if the ticket is assigned to someone else, or its branch already exists on the remote (`git ls-remote --heads origin <branch>`), stop and tell me. Otherwise write my name in the ticket's Assignee line and create the compliant branch (`feat/...`, `fix/...`, `refactor/...`) from the up-to-date main branch.
 3. **Tests:** write the tests listed in the ticket's "Tests to Write" section, following `docs/TESTING.md`.
 4. **Implementation:** code the simplest solution that strictly meets the acceptance criteria.
 5. **Checks:** run the format command, then the test command from `docs/TESTING.md` and the lint and type-check commands from `docs/DEVELOPMENT.md`; never fix formatting by hand. Keep each exact command and its result for the checklist.

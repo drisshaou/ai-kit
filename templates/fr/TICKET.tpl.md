@@ -3,6 +3,7 @@
 - **Spec liée :** `docs/specs/{{SPEC_FILE}}` (section {{SECTION}})
 - **Jalon :** {{MILESTONE}}
 - **Branche suggérée :** `{{TYPE}}/{{SLUG}}`
+- **Assigné à :** {{ASSIGNEE}}
 
 ## Périmètre technique
 - Fichiers / couches impactés : {{FILES_OR_LAYERS}}

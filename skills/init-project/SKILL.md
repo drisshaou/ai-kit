@@ -11,9 +11,9 @@ You are my co-developer and software architect. Your mission is to lay clean fou
 ## Phase 0: Languages
 Ask first, in both languages, two questions:
 1. "Langue du projet / Project language: **fr** or **en**?" → `<lang>`: every project file is written in this language.
-2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session.
+2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session. Skip this question if `~/.claude/CLAUDE.md` already contains a `Reply in …` line: use it.
 
-In `CLAUDE.md`, fill `{{REPLY_LANGUAGE}}` with the name of `<reply>` written in `<lang>` (fr project: « français » / « anglais »; en project: "French" / "English"), and `{{REPORTS_NONE}}` with Reports : aucun nouveau if `<reply>` is fr, Reports: none if it is en (no quotes: the template already has them).
+The reply language is personal: in `CLAUDE.md`, `{{REPLY_LANGUAGE}}` is only the default for people who set none; fill it with the name of `<reply>` written in `<lang>` (fr project: « français » / « anglais »; en project: "French" / "English"). The project language is fixed once and never changes.
 - All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `check-skill.sh`) are in `~/.claude/templates/`.
 - If `<lang>` is **fr**, also ask for the language rule for code and commits (placeholder `{{CODE_LANGUAGE_RULE}}`).
 
@@ -53,6 +53,7 @@ Once the summary is validated, generate, strictly following the templates:
 10. The folders `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/` (with a `.gitkeep` in each empty folder).
 11. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.
 12. Add `.claude/settings.local.json` to the project's `.gitignore` (create the file if missing; if it exists, propose the addition and wait for my approval).
+13. **Personal reply language (once per machine):** if `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` has no `Reply in …` line, propose adding `Reply in <reply language in English>.` to the missing one(s) and wait for my approval. These files are outside the project and never committed.
 
 If one of these files already exists, do not overwrite it: propose the changes and wait for my approval.
 At the end, remind me that Codex will ask to approve the new hook once (`/hooks` in Codex).

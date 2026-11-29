@@ -44,6 +44,9 @@ Run it again after manually adding a global skill to the kit. `learn-skill` crea
 
 ---
 
+### Working as a team
+Everything the project needs is in the repository: a teammate who clones it does not need the kit (only a global `learn-skill` does). After a clone, follow the "After cloning" section of `docs/DEVELOPMENT.md` (Git hook, Codex hook, personal reply language). The project language is shared and fixed; the reply language is personal, set in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, never committed. `CLAUDE.md` and skills change only through a reviewed pull request; tickets carry an assignee, and `implement-ticket` stops if a ticket is already taken.
+
 ## 2. Structure
 
 ```text

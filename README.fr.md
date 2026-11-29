@@ -44,6 +44,9 @@ Le script peut être lancé depuis n'importe quel dossier. Ne déplacez pas le k
 
 ---
 
+### Travailler en équipe
+Tout ce dont le projet a besoin est dans le dépôt : un coéquipier qui le clone n'a pas besoin du kit (seule une `learn-skill` globale l'exige). Après un clone, suivre la section « Après un clone » de `docs/DEVELOPMENT.md` (hook Git, hook Codex, langue des réponses personnelle). La langue du projet est commune et fixée ; la langue des réponses est personnelle, réglée dans `~/.claude/CLAUDE.md` et `~/.codex/AGENTS.md`, jamais commitée. `CLAUDE.md` et les skills ne changent que par une pull request relue ; les tickets ont une personne assignée, et `implement-ticket` s'arrête si un ticket est déjà pris.
+
 ## 2. Structure
 
 ```text
