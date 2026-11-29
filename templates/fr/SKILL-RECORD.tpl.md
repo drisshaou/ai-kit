@@ -6,4 +6,4 @@
 - **Problème :** {{WHAT_GOES_WRONG}}
 - **Skill attendue :** {{WHAT_IT_SHOULD_DO}}
 - **Exemple (facultatif) :** > « {{QUOTE}} »
-- **Skill créée :** — *(remplie par learn-skill)*
+- **Résultat :** — *(rempli par learn-skill : `skill <nom>` | `règle dans CLAUDE.md` | `abandonnée (<raison>)`)*

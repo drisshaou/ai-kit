@@ -57,7 +57,7 @@ After authorization:
 
 Give the script output as evidence. If it contains `FAIL`, fix only the reported items, show me the fix and wait for my approval before running it again.
 
-If you started from a record: once the output is `PASS`, fill its "Created skill" line and `git mv` it from `docs/skill-backlog/ready/` to `docs/skill-backlog/created/`.
+**Closing the record** (if you started from one): fill its "Result" line and `git mv` it from `docs/skill-backlog/ready/` to `docs/skill-backlog/done/`, in all three cases: `skill <name>` once the output is `PASS`; `rule in CLAUDE.md` once the rule is added; `dropped (<reason>)` if I refuse the proposal in step 4 (duplicate, not useful, bug already fixed).
 
 ## Step 6: Commit (and push for a global skill)
 Once the output is `PASS`, propose the commit and wait for my approval (an approval for "commit then push" covers both):
