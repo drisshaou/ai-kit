@@ -7,7 +7,7 @@
           {
             "type": "command",
             "statusMessage": "ai-kit: skill check and CLAUDE.md budget",
-            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; c=\"$root/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$root/.claude/skills\" --changed --agents \"$root/.agents/skills\" 2>/dev/null; \"$c\" budget \"$root/CLAUDE.md\" 150 2>/dev/null; true"
+            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; c=\"$root/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$root/.claude/skills\" --changed --agents \"$root/.agents/skills\" 2>/dev/null; \"$c\" budget \"$root/CLAUDE.md\" 150 2>/dev/null; r=\"$root/docs/skill-backlog/ready\"; l=$(ls \"$r\" 2>/dev/null | grep \"\\.md$\" | sed \"s/\\.md$//\" | paste -sd, -); [ -n \"$l\" ] && echo \"ai-kit: skill records ready: $l -> suggest \\$learn-skill at the end of the task\"; true"
           }
         ]
       }
