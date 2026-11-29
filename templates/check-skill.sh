@@ -138,10 +138,18 @@ check_one() {
 if [ "$cmd" = "validate" ]; then
   check_one "$target" || exit 1
   budget_warn "$dir/$target/SKILL.md" "$SKILL_MAX_LINES"
-  tmp="$(mktemp)"
-  [ -f "$validated_file" ] && awk -v n="$target" '$2 != n' "$validated_file" > "$tmp"
-  echo "$(hash_file "$dir/$target/SKILL.md") $target" >> "$tmp"
-  mv "$tmp" "$validated_file"
+  # Record the fingerprint; announce VALIDATED only once it is really written.
+  record_fail() { echo "FAIL $target: cannot record fingerprint in $validated_file ($1)"; [ -n "${tmp:-}" ] && rm -f "$tmp"; exit 1; }
+  h="$(hash_file "$dir/$target/SKILL.md" 2>/dev/null)"
+  [[ "$h" =~ ^[0-9a-f]{64}$ ]] || record_fail "fingerprint not computed"
+  if [ -e "$validated_file" ] && [ ! -f "$validated_file" ]; then record_fail "not a regular file"; fi
+  tmp="$(mktemp "$dir/.validated.XXXXXX" 2>/dev/null)" || { tmp=""; record_fail "temporary file not created"; }
+  if [ -f "$validated_file" ]; then
+    awk -v n="$target" '$2 != n' "$validated_file" > "$tmp" || record_fail "read error"
+  fi
+  echo "$h $target" >> "$tmp" || record_fail "write error"
+  mv -f "$tmp" "$validated_file" || record_fail "move error"
+  grep -qx "$h $target" "$validated_file" || record_fail "entry not found after write"
   echo "VALIDATED $target"
   exit 0
 fi
