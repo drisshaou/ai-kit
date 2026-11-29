@@ -114,7 +114,7 @@ Four ideas to keep in mind:
 | Template | File model with blanks to fill in, stored in `<kit>/templates/` (`en` and `fr` versions). |
 | Placeholder | A blank in a template, written `{{NAME}}`, replaced by the real value. |
 | `ROADMAP.md` | Vision, milestones (`v0.1`, `v0.2`…) and what is out of scope. |
-| `BACKLOG.md` | Postponed tasks, tech debt, ideas. Only exception to approval: adding a line under "Postponed / Incomplete". |
+| `BACKLOG.md` | Postponed tasks, tech debt, ideas. Adding a line under "Postponed / Incomplete" needs no approval (see the exceptions in `CLAUDE.md`). |
 | `CHANGELOG.md` | Change log, Keep a Changelog format. Written at the end of a ticket, never read at startup. |
 | `Unreleased` | CHANGELOG section for changes not yet released. |
 | `docs/TESTING.md` | Test tool, location, naming, commands and evidence format. Status: "Existing", "Set up on …" or "Not installed". |
@@ -123,7 +123,7 @@ Four ideas to keep in mind:
 | Acceptance criterion | Verifiable condition saying a ticket succeeded (AC1, AC2…). |
 | Definition of Done | List of what must be true to call it "done". |
 | ADR | Note recording an architecture decision and why it was made. |
-| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (2 occurrences, `learn-skill` suggested), `created/` (history, read only when needed). |
+| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (2 occurrences, `learn-skill` suggested), `done/` (closed records with their result: skill, `CLAUDE.md` rule or dropped; read only when needed). |
 | Pass/Fail checklist | End-of-work review. Each verifiable Pass gives its evidence (command + result, branch, files). |
 | "Reports : …" | Line of the report listing what is postponed (or "none" / « aucun nouveau », depending on the reply language). |
 | Conventional Commits | Commit message format: `type(scope): summary` (e.g. `feat(auth): add login`). |

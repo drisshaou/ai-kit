@@ -6,4 +6,4 @@
 - **Problem:** {{WHAT_GOES_WRONG}}
 - **Expected skill:** {{WHAT_IT_SHOULD_DO}}
 - **Example (optional):** > "{{QUOTE}}"
-- **Created skill:** — *(filled by learn-skill)*
+- **Result:** — *(filled by learn-skill: `skill <name>` | `rule in CLAUDE.md` | `dropped (<reason>)`)*

@@ -40,7 +40,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - **All tickets of a spec done:** propose the spec status "Implemented" and ticking its `ROADMAP.md` line.
 - `CHANGELOG.md`: Keep a Changelog, entries under `Unreleased`.
 - Postponed or incomplete tasks go in `BACKLOG.md` under "Postponed / Incomplete". Never delete an older entry until done.
-- **Only exception to approval:** adding a line under "Postponed / Incomplete" is done without waiting, and reported in "Reports : …". Editing or removing an entry, or other sections, needs approval.
+- **Exceptions to approval** (done without waiting, then reported): adding a line under "Postponed / Incomplete" in `BACKLOG.md` (in "Reports : …"); creating, incrementing or moving a record in `docs/skill-backlog/` (in your summary); writing my name in a ticket's Assignee line (`implement-ticket`). Anything else, including editing or removing a BACKLOG entry, needs approval; `CLAUDE.md` and skills never change without it.
 - **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`. `CLAUDE.md` and skills are shared: they change only through a pull request reviewed by the team.
 - **Shared files:** in `CHANGELOG.md`, `BACKLOG.md` and `docs/DEVELOPMENT.md`, only add your lines at the end of the right section; never reorder or rewrite other lines (fewer merge conflicts).
 - **Writing style** (this file and skills): short complete sentences, no filler; keep commands, paths, code blocks and `/name` ↔ `$name` verbatim.

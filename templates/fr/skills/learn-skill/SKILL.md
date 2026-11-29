@@ -57,7 +57,7 @@ Après autorisation :
 
 Donne la sortie du script comme preuve. Si elle contient `FAIL`, corrige uniquement les points signalés, montre-moi la correction et attends mon accord avant de relancer.
 
-Si tu es parti d'un record : une fois la sortie en `PASS`, remplis sa ligne « Skill créée » et fais un `git mv` de `docs/skill-backlog/ready/` vers `docs/skill-backlog/created/`.
+**Clôture du record** (si tu es parti d'un record) : remplis sa ligne « Résultat » et fais un `git mv` de `docs/skill-backlog/ready/` vers `docs/skill-backlog/done/`, dans les trois cas : `skill <nom>` une fois la sortie en `PASS` ; `règle dans CLAUDE.md` une fois la règle ajoutée ; `abandonnée (<raison>)` si je refuse la proposition à l'étape 4 (doublon, inutile, bug déjà corrigé).
 
 ## Étape 6 : Commit (et push pour une skill globale)
 Une fois la sortie en `PASS`, propose le commit et attends mon accord (un accord pour « commit puis push » vaut pour les deux) :

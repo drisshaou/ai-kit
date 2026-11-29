@@ -114,7 +114,7 @@ Quatre idées à retenir :
 | Template | Modèle de fichier avec des trous à remplir, rangé dans `<kit>/templates/` (versions `fr` et `en`). |
 | Placeholder | Un trou dans un template, écrit `{{NOM}}`, remplacé par la vraie valeur. |
 | `ROADMAP.md` | Vision, jalons (`v0.1`, `v0.2`…) et ce qui est hors périmètre. |
-| `BACKLOG.md` | Tâches reportées, dette technique, idées. Seule exception à l'accord : ajouter une ligne dans « Reporté / Incomplet ». |
+| `BACKLOG.md` | Tâches reportées, dette technique, idées. Ajouter une ligne dans « Reporté / Incomplet » ne demande pas d'accord (voir les exceptions dans `CLAUDE.md`). |
 | `CHANGELOG.md` | Journal des changements, format Keep a Changelog. Écrit en fin de ticket, jamais lu au démarrage. |
 | `Unreleased` | Section du CHANGELOG pour les changements pas encore publiés. |
 | `docs/TESTING.md` | Outil de test, emplacement, nommage, commandes et format de preuve. Statut : « Existant », « Mis en place le … » ou « Non installé ». |
@@ -123,7 +123,7 @@ Quatre idées à retenir :
 | Critère d'acceptation | Condition vérifiable qui dit qu'un ticket est réussi (CA1, CA2…). |
 | Definition of Done | Liste de ce qui doit être vrai pour dire « fini ». |
 | ADR | Note qui garde une décision d'architecture et pourquoi elle a été prise. |
-| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (2 occurrences, `learn-skill` proposée), `created/` (historique, lu seulement si besoin). |
+| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (2 occurrences, `learn-skill` proposée), `done/` (records clos avec leur résultat : skill, règle de `CLAUDE.md` ou abandon ; lu seulement si besoin). |
 | Checklist Pass/Fail | Bilan de fin de travail. Chaque Pass vérifiable donne sa preuve (commande + résultat, branche, fichiers). |
 | « Reports : … » | Ligne du compte rendu qui liste ce qui est remis à plus tard (ou « aucun nouveau » / « none », selon la langue des réponses). |
 | Conventional Commits | Format des messages de commit : `type(scope): résumé` (ex. `feat(auth): add login`). |
