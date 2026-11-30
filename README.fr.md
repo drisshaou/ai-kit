@@ -85,6 +85,7 @@ ai-kit/
 | `/prepare-pr` | `$prepare-pr` | Audite la branche et rédige la description de la PR | dans un projet initialisé |
 | `/learn-skill` | `$learn-skill` | Transforme une procédure répétée en nouvelle skill | dans un projet initialisé |
 | `/update-collaborators` | `$update-collaborators` | Montre qui a pris quel ticket, d'après main à jour | dans un projet initialisé |
+| `/release-ticket` | `$release-ticket` | Libère un ticket que tu as pris (sa branche n'est pas touchée) | dans un projet initialisé |
 
 Les noms suivent la règle **verbe + objet** et se lisent dans l'ordre : une fonctionnalité reçoit une spec, la spec est découpée en tickets, chaque ticket est réalisé, puis sa PR est préparée.
 
@@ -100,7 +101,7 @@ L'agent demande d'abord la **langue du projet** (`fr` / `en`) : tous les fichier
 - `CLAUDE.md` (uniquement des règles sur la façon de travailler de l'agent, < 150 lignes) et `LEARNED-RULES.md` (règles apprises ensuite avec `learn-skill`, chargé par `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, conteneurs, dossiers, commandes dev/format/lint/type-check/build) et `AGENTS.md` (pour Codex : renvoi vers `CLAUDE.md`, interdiction de lire `.env` et obligation de signaler une commande refusée)
 - `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`
 - `docs/TESTING.md` (outil, emplacement, nommage, commandes de test, format de preuve). Son statut vaut « Existant », « Mis en place le … » ou « Non installé » : dans ce dernier cas, `implement-ticket` s'arrête et propose d'abord le ticket de mise en place de l'outil.
-- **Les 6 skills du workflow** dans `.claude/skills/` (dans la langue choisie), leurs liens Codex dans `.agents/skills/`, les scripts `check-skill.sh`, `main-write.sh` et `pre-commit-check.sh`, et les templates qu'elles utilisent ensuite (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) dans `.claude/templates/`, pour qu'un clone marche sans le kit ; elles sont validées dès la copie
+- **Les 7 skills du workflow** dans `.claude/skills/` (dans la langue choisie), leurs liens Codex dans `.agents/skills/`, les scripts `check-skill.sh`, `main-write.sh` et `pre-commit-check.sh`, et les templates qu'elles utilisent ensuite (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) dans `.claude/templates/`, pour qu'un clone marche sans le kit ; elles sont validées dès la copie
 - `.claude/settings.json` et `.codex/hooks.json` (hooks de vérification des skills ; permissions côté Claude)
 - `.codex/rules/default.rules` (commandes interdites côté Codex)
 - `.githooks/pre-commit` si aucun hook Git n'existait ; sinon, après ton accord, une ligne qui appelle `pre-commit-check.sh` dans le hook existant (Husky, lefthook, pre-commit…)
