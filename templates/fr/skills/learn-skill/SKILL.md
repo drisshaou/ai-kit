@@ -10,7 +10,7 @@ Analyse la session en cours (l'erreur, la correction ou la procédure complexe r
 
 Dans cette skill, `CHECK` désigne le script de vérification copié dans le projet :
 `.claude/skills/learn-skill/scripts/check-skill.sh` (à lancer depuis la racine du dépôt).
-`R` désigne `.claude/skills/learn-skill/scripts/record.sh` : il lit et clôt les records directement sur main.
+`R` désigne `.claude/skills/learn-skill/scripts/main-write.sh` : il lit et clôt les records directement sur main.
 `KIT` désigne le dossier du kit, seulement si le kit est installé : `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. Si `KIT` est vide, ignore tous les chemins du kit : aucune skill globale n'est possible.
 
 ## Étape 1 : Diagnostic & choix du support

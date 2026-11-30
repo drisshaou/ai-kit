@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Spec à découper :** le chemin ou le nom donné par l'utilisateur après le nom de la skill (ex. `docs/specs/01-authentification.md` ou `01`). S'il n'y en a pas, demande-le avant tout.
 
-Lis cette spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` et `docs/TESTING.md`. Laisse vide (`-`) la ligne « Assigné à » de chaque ticket : `implement-ticket` la remplit.
+Lis cette spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` et `docs/TESTING.md`. Laisse vides (`-`) les lignes « Assigné à » et « Issue » de chaque ticket : `implement-ticket` prend le ticket.
 
 Découpe la spec en tickets atomiques (1 ticket = 1 PR = 1 session) en suivant `.claude/templates/TICKET.tpl.md`.
 
@@ -16,4 +16,4 @@ Découpe la spec en tickets atomiques (1 ticket = 1 PR = 1 session) en suivant `
 - **Ordre des tickets :** découpe et ordonne les tickets pour que chacun, une fois fusionné, laisse `main` fonctionnel (build et tests OK). Si un ticket ne peut pas l'être seul, signale-le dans le tableau.
 - **Tests à écrire :** pour chaque ticket, remplis la section avec au moins un test par critère d'acceptation, en respectant l'emplacement et le nommage de `docs/TESTING.md`.
 
-Présente d'abord le découpage sous forme de tableau (fichier, titre, critères, tests). Après validation, demande-moi si je veux enregistrer les tickets dans `docs/tickets/` ou les créer en Issues GitHub (`gh issue create`).
+Présente d'abord le découpage sous forme de tableau (fichier, titre, critères, tests). Après validation, enregistre les tickets dans `docs/tickets/` : les fichiers sont la référence. Demande-moi ensuite si je veux aussi une Issue GitHub liée par ticket (`gh issue create`, seulement si `gh` marche) ; si oui, écris le numéro de chaque Issue dans la ligne « Issue » de son ticket. Les tickets doivent arriver sur main (commit et PR) avant `implement-ticket` : les prises de ticket s'écrivent sur main.
