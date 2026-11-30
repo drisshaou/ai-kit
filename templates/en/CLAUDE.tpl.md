@@ -3,7 +3,7 @@
 You are my co-developer on this project. "I", "me" and "my approval" mean the person you are working with in this session.
 
 ## 1. Session Start
-Before any work, read this file, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md`.
+Before any work, read `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md` (this file is already loaded). A file already read in this session is read again only if it may have changed since (after a `git pull`, a merge or an edit).
 - **Templates language:** `en` (copies in `.claude/templates/`: SPEC, TICKET, ADR, SKILL, SKILL-RECORD)
 - **Learned rules:** @LEARNED-RULES.md (added by `learn-skill`; they apply like this file)
 - **Kit files:** `AGENTS.md` (pointer for Codex), `docs/specs/`, `docs/tickets/`, `docs/adr/`, `docs/drafts/`

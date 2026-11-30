@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # write-feature-spec
 
-Lis `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` et vérifie s'il existe des notes pertinentes dans `docs/drafts/`.
+Vérifie s'il existe des notes pertinentes dans `docs/drafts/`. Les fichiers du démarrage (`ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`) seulement s'ils ne sont pas déjà lus dans cette session.
 
 **Feature à spécifier :** le nom donné par l'utilisateur après le nom de la skill. S'il n'y en a pas, demande-le avant tout.
 

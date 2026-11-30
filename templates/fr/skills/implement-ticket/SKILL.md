@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Ticket à exécuter :** le chemin ou le nom donné par l'utilisateur après le nom de la skill (ex. `docs/tickets/01-01-login-endpoint.md`). S'il n'y en a pas, demande-le avant tout.
 
-Lis `CLAUDE.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, ce ticket et la section de la spec liée.
+Lis ce ticket et la section de la spec liée. Les fichiers du démarrage (`BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`…) seulement s'ils ne sont pas déjà lus dans cette session.
 
 1. **Clarifier d'abord :** si un point est ambigu, arrête-toi et pose tes questions avant de coder. Si le statut de `docs/TESTING.md` est « Non installé » (et que ce ticket n'est pas celui de sa mise en place), arrête-toi aussi : propose d'abord le ticket de mise en place de l'outil de test.
 2. **Prise du ticket, puis branche :** si la branche du ticket existe déjà sur le dépôt distant (`git ls-remote --heads origin <branche>`), arrête-toi et préviens-moi. Sinon, lance `.claude/skills/learn-skill/scripts/main-write.sh claim <ticket>` (le même script via `.agents/skills/` dans Codex) : il écrit mon nom (`git config user.name`) dans la ligne « Assigné à » directement sur main, pour que tout le monde le voie tout de suite. S'il répond que le ticket est pris, ou s'il échoue, arrête-toi et préviens-moi. Puis `git fetch` et crée la branche conforme (`feat/...`, `fix/...`, `refactor/...`) depuis la branche principale à jour (`origin/main`, ou `main` sans dépôt distant), qui contient déjà la prise. Ne modifie jamais la ligne « Assigné à » à la main.

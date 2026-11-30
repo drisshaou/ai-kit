@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Ticket to run:** the path or name given by the user after the skill name (e.g. `docs/tickets/01-01-login-endpoint.md`). If there is none, ask for it first.
 
-Read `CLAUDE.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`, this ticket and the section of the linked spec.
+Read this ticket and the section of the linked spec. The session-start files (`BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`…) only if not already read in this session.
 
 1. **Clarify first:** if anything is ambiguous, stop and ask your questions before coding. If the status in `docs/TESTING.md` is "Not installed" (and this ticket is not the one that sets it up), stop as well: first propose the ticket that sets up the test tool.
 2. **Claim, then branch:** if the ticket's branch already exists on the remote (`git ls-remote --heads origin <branch>`), stop and tell me. Otherwise run `.claude/skills/learn-skill/scripts/main-write.sh claim <ticket>` (the same script through `.agents/skills/` in Codex): it writes my name (`git config user.name`) in the Assignee line directly on main, so everyone sees it at once. If it answers that the ticket is taken, or fails, stop and tell me. Then `git fetch` and create the compliant branch (`feat/...`, `fix/...`, `refactor/...`) from the up-to-date main branch (`origin/main`, or `main` without a remote), which already holds the claim. Never edit the Assignee line by hand.

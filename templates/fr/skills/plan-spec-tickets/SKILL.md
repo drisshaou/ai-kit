@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Spec à découper :** le chemin ou le nom donné par l'utilisateur après le nom de la skill (ex. `docs/specs/01-authentification.md` ou `01`). S'il n'y en a pas, demande-le avant tout.
 
-Lis cette spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` et `docs/TESTING.md`. Laisse vides (`-`) les lignes « Assigné à » et « Issue » de chaque ticket : `implement-ticket` prend le ticket.
+Lis cette spec ; `docs/DEVELOPMENT.md` et `docs/TESTING.md` seulement s'ils ne sont pas déjà lus dans cette session. Laisse vides (`-`) les lignes « Assigné à » et « Issue » de chaque ticket : `implement-ticket` prend le ticket.
 
 Découpe la spec en tickets atomiques (1 ticket = 1 PR = 1 session) en suivant `.claude/templates/TICKET.tpl.md`.
 

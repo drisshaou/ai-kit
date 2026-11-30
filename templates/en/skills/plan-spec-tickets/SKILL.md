@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Spec to split:** the path or name given by the user after the skill name (e.g. `docs/specs/01-authentication.md` or `01`). If there is none, ask for it first.
 
-Read this spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` and `docs/TESTING.md`. Leave each ticket's Assignee and Issue lines empty (`-`): `implement-ticket` claims the ticket.
+Read this spec; `docs/DEVELOPMENT.md` and `docs/TESTING.md` only if not already read in this session. Leave each ticket's Assignee and Issue lines empty (`-`): `implement-ticket` claims the ticket.
 
 Split the spec into atomic tickets (1 ticket = 1 PR = 1 session) following `.claude/templates/TICKET.tpl.md`.
 
