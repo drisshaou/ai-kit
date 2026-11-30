@@ -45,7 +45,7 @@ Le script peut être lancé depuis n'importe quel dossier. Ne déplacez pas le k
 ---
 
 ### Travailler en équipe
-Tout ce dont le projet a besoin est dans le dépôt : un coéquipier qui le clone n'a pas besoin du kit (seule une `learn-skill` globale l'exige). Après un clone, suivre la section « Après un clone » de `docs/DEVELOPMENT.md` (hook Git, hook Codex, langue des réponses personnelle). La langue du projet est commune et fixée ; la langue des réponses est personnelle, réglée dans `~/.claude/CLAUDE.md` et `~/.codex/AGENTS.md`, jamais commitée. `CLAUDE.md` et les skills ne changent que par une pull request relue ; les tickets ont une personne assignée, et `implement-ticket` s'arrête si un ticket est déjà pris.
+Tout ce dont le projet a besoin est dans le dépôt : un coéquipier qui le clone n'a pas besoin du kit (seule une `learn-skill` globale l'exige). Après un clone, suivre la section « Après un clone » de `docs/DEVELOPMENT.md` (hook Git, hook Codex, langue des réponses personnelle). La langue du projet est commune et fixée ; la langue des réponses est personnelle, réglée dans `~/.claude/CLAUDE.md` et `~/.codex/AGENTS.md`, jamais commitée. `CLAUDE.md` et les skills ne changent que par une pull request relue ; un ticket est pris sur `main` avant la création de sa branche, et `implement-ticket` s'arrête s'il est déjà pris (voir section 7).
 
 ## 2. Structure
 
@@ -172,3 +172,17 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # avertit si l
 `tests/run.sh` teste les scripts du kit (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `install.sh`, les hooks de session) dans des dossiers temporaires, avec un faux `HOME` et des dépôts distants locaux : il ne touche jamais ta machine. Il ne demande que bash et git, et prend quelques secondes. `tests/run.sh claim` ne lance que les groupes dont le nom contient `claim`. Le `pre-commit` du kit le lance quand un script shell est ajouté au commit.
 
 **Contribuer :** chaque changement d'un script du kit arrive avec ses tests dans `tests/run.sh`.
+
+## 7. Fiabilité des scripts
+
+Ce que les scripts garantissent quand plusieurs agents, sessions ou personnes travaillent en même temps, et ce qu'ils font quand quelque chose se passe mal. Chaque point est couvert par `tests/run.sh`.
+
+- **Écrire sur `main` (`main-write.sh`).** Les records et les prises de ticket sont écrits dans un worktree caché (`.git/ai-kit-agents`) et poussés directement sur `main`.
+  - *Quelqu'un a poussé avant :* l'opération est rejouée sur le nouveau `main` (numéro du record, nombre d'occurrences et prise de ticket recalculés). Deux clones qui prennent le même ticket : le second est refusé, avec le nom de celui qui l'a.
+  - *Push refusé (hors ligne, pas de droits, `main` protégée) :* le commit reste dans le worktree caché et l'appel suivant le pousse.
+  - *Un commit local qui ne s'applique plus* (il entre en conflit avec ce que `main` a reçu entre-temps) : il est mis de côté au lieu de bloquer tous les appels suivants, et gardé sous `refs/ai-kit/dropped/` (`git log -p refs/ai-kit/dropped/<nom>` le montre).
+  - *Les numéros* continuent après 999 (1000, 1001…) ; un nom de ticket avec des caractères génériques est refusé.
+- **Un appel à la fois par clone (verrou).** Claude, Codex et les hooks de session peuvent lancer `main-write.sh` au même moment sur le même clone, dans le même worktree caché. Un verrou (`.git/ai-kit-agents.lock`, qui contient le numéro du processus) les fait passer chacun leur tour (jusqu'à 10 s, puis `busy`). Un verrou laissé par un processus arrêté est repris par un seul des appels en attente, grâce à un marqueur de reprise (`.git/ai-kit-agents.lock.takeover`), lui-même repris si son processus s'est arrêté. Un verrou ne contient aucune donnée : rien n'est perdu. Entre deux machines, c'est le push de Git qui départage, pas le verrou.
+- **Début de session (`session-start.sh`).** Silencieux quand il n'y a rien à dire. Il affiche les avertissements de `main-write.sh` (changements mis de côté ou non poussés, verrou occupé, worktree caché cassé), sauf les cas attendus : pas encore de dépôt Git, `main` pas encore poussée.
+- **Commit (`pre-commit-check.sh`).** Vérifie la version des skills préparée pour le commit, pas celle du disque : une correction non ajoutée au commit ne laisse pas passer une skill cassée, et un brouillon non ajouté ne bloque pas un bon commit. Si les skills préparées ne peuvent pas être lues, le commit est bloqué.
+- **Fichiers du kit (`init-files.sh`).** Une erreur de copie change le code de retour (`init-project` s'arrête dessus) ; un lien Codex vers la mauvaise skill est réparé ; un fichier qui n'est pas un lien à cet endroit est signalé.

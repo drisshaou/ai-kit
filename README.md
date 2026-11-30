@@ -45,7 +45,7 @@ Run it again after manually adding a global skill to the kit. `learn-skill` crea
 ---
 
 ### Working as a team
-Everything the project needs is in the repository: a teammate who clones it does not need the kit (only a global `learn-skill` does). After a clone, follow the "After cloning" section of `docs/DEVELOPMENT.md` (Git hook, Codex hook, personal reply language). The project language is shared and fixed; the reply language is personal, set in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, never committed. `CLAUDE.md` and skills change only through a reviewed pull request; tickets carry an assignee, and `implement-ticket` stops if a ticket is already taken.
+Everything the project needs is in the repository: a teammate who clones it does not need the kit (only a global `learn-skill` does). After a clone, follow the "After cloning" section of `docs/DEVELOPMENT.md` (Git hook, Codex hook, personal reply language). The project language is shared and fixed; the reply language is personal, set in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, never committed. `CLAUDE.md` and skills change only through a reviewed pull request; a ticket is claimed on `main` before its branch is created, and `implement-ticket` stops if it is already taken (see section 7).
 
 ## 2. Structure
 
@@ -172,3 +172,17 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # warns if bot
 `tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
 
 **Contributing:** every change to a kit script comes with its tests in `tests/run.sh`.
+
+## 7. Reliability of the scripts
+
+What the scripts guarantee when several agents, sessions or people work at once, and what they do when something goes wrong. Each point is covered by `tests/run.sh`.
+
+- **Writing to `main` (`main-write.sh`).** Records and ticket claims are written in a hidden worktree (`.git/ai-kit-agents`) and pushed straight to `main`.
+  - *Someone pushed first:* the operation is replayed on the new `main` (record number, occurrence count and claim recomputed). Two clones claiming the same ticket: the second one is refused with the owner's name.
+  - *Push refused (offline, no rights, protected `main`):* the commit stays in the hidden worktree and the next call pushes it.
+  - *A local commit that no longer applies* (it conflicts with what `main` received meanwhile): it is set aside instead of blocking every later call, and kept under `refs/ai-kit/dropped/` (`git log -p refs/ai-kit/dropped/<name>` shows it).
+  - *Numbers* go on after 999 (1000, 1001…); a ticket name with wildcards is refused.
+- **One call at a time per clone (lock).** Claude, Codex and the session hooks can run `main-write.sh` at the same moment on the same clone, in the same hidden worktree. A lock (`.git/ai-kit-agents.lock`, holding the process number) makes them take turns (up to 10 s, then `busy`). A lock left by a stopped process is taken over by one waiting call only, through a takeover marker (`.git/ai-kit-agents.lock.takeover`), itself taken over if its process stopped. A lock holds no data: nothing is lost. Between two machines, the Git push decides, not the lock.
+- **Session start (`session-start.sh`).** Silent when there is nothing to say. It shows the warnings of `main-write.sh` (changes set aside or not pushed, lock busy, broken hidden worktree), except the expected cases: no Git repository yet, `main` not pushed yet.
+- **Commit (`pre-commit-check.sh`).** Checks the staged version of the skills, not the working tree: a fix left unstaged does not let a broken skill through, and an unstaged draft does not block a good commit. If the staged skills cannot be read, the commit is blocked.
+- **Kit files (`init-files.sh`).** A copy error sets the exit code (`init-project` stops on it); a Codex link to the wrong skill is repaired; a file that is not a link in its place is reported.

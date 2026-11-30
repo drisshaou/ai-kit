@@ -299,6 +299,9 @@ EOF
   # A lock left by a dead process.
   mkdir "$P/.git/ai-kit-agents.lock"; echo 999999 > "$P/.git/ai-kit-agents.lock/pid"
   ok  "lock of a dead process removed" "$M" list all
+  mkdir "$P/.git/ai-kit-agents.lock" "$P/.git/ai-kit-agents.lock.takeover"
+  echo 999999 > "$P/.git/ai-kit-agents.lock/pid"; echo 999998 > "$P/.git/ai-kit-agents.lock.takeover/pid"
+  ok  "takeover marker of a dead process removed" "$M" list all
   # Several calls finding the same dead lock: only one may take it over.
   local r i
   for r in 1 2 3 4; do
