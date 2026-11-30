@@ -214,7 +214,7 @@ commit() {
 find_ticket() {
   local t="${1#"$TICKETS"/}" f found=""
   t="${t%.md}"
-  case "$t" in */*|"") die "bad ticket: $1" ;; esac
+  case "$t" in *[!A-Za-z0-9._-]*|"") die "bad ticket: $1" ;; esac
   for f in "$WT/$TICKETS/$t".md "$WT/$TICKETS/$t"?*.md; do
     [ -f "$f" ] || continue
     [ -n "$found" ] && [ "$found" != "$f" ] && die "several tickets match $1"

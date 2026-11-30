@@ -86,9 +86,7 @@ done <<EOF
 $changes
 EOF
 
-files="$(echo "$changes" | cut -f2)"
 # Only the synced files: anything else already staged stays out of this commit.
-# shellcheck disable=SC2086
-git commit -q -m "$SUBJECT" -- $files || die "commit failed (see the pre-commit output above); the files are staged"
+printf '%s\n' "$changes" | cut -f2 | git commit -q -m "$SUBJECT" --pathspec-from-file=- || die "commit failed (see the pre-commit output above); the files are staged"
 echo "ai-kit sync: brought from $branch:"; summary
 echo "ai-kit sync: run /clear so the agent reloads the skills and rules"

@@ -179,6 +179,7 @@ EOF
   ok  "release your own ticket" "$M" release 01-01
   ok  "released ticket is free" sh -c "'$M' tickets | grep -qx '01-01-login: -'"
   ko  "unknown ticket refused" "$M" claim 99
+  ko  "wildcard in a ticket name refused" "$M" claim "01-*"
   cd "$TMP" || return
 }
 
