@@ -40,7 +40,7 @@ flowchart TD
 
 Four ideas to keep in mind:
 - **The kit is the single source**: you only change things in one place, the kit folder. Claude and Codex see the same global skill (`init-project`) through links.
-- **The project has its own skills, in its language**: `init-project` copies the 7 workflow skills into it, in English or French, along with the check script. The project thus works even on a machine where the kit is not installed.
+- **The project has its own skills, in its language**: `init-project` copies the 8 workflow skills into it, in English or French, along with the check script. The project thus works even on a machine where the kit is not installed.
 - **The project holds the memory**: `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` and `CHANGELOG.md` keep progress on disk. This is what allows `/clear` between two tickets without losing anything.
 - **Guardrails do not depend on the agents**: hooks, `pre-commit` and bans apply even if an agent forgets an instruction.
 
@@ -69,7 +69,7 @@ Four ideas to keep in mind:
 | Skill | Folder holding a `SKILL.md`: a procedure the agent follows when called. |
 | Skill names | Verb + object: the name says what the skill does and to what (`plan-spec-tickets` = plan the tickets of a spec). |
 | Kit global skill | `init-project`, the only one installed for every project. Bilingual: it asks for the language first. |
-| Workflow skills | In order: `write-feature-spec` (feature → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (claims one ticket on `main`, then code and commit), `prepare-pr` (branch → PR description); `learn-skill` and `show-tickets` (who has which ticket) and `release-ticket` (frees one of your tickets) anytime. Stored in `templates/en/skills/` and `templates/fr/skills/`, copied into each project in its language. |
+| Workflow skills | In order: `write-feature-spec` (feature → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (claims one ticket on `main`, then code and commit), `prepare-pr` (branch → PR description); `learn-skill` and `show-tickets` (who has which ticket) `release-ticket` (frees one of your tickets) and `update-skills` (brings the skills and rules merged on main into your branch) anytime. Stored in `templates/en/skills/` and `templates/fr/skills/`, copied into each project in its language. |
 | Project language | `en` or `fr`, chosen at the start of `init-project`. It decides the language of every project file, skills included. |
 | Reply language | `en` or `fr`, chosen right after (same by default). Language of the agent's replies and reports, recorded in `CLAUDE.md`. |
 | `SKILL.md` | The skill file: a frontmatter, then the instructions. Budget: 80 lines. |

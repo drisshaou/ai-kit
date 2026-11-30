@@ -213,12 +213,54 @@ t_hooks() {
   cd "$TMP" || return
 }
 
+# ---------------------------------------------------------------- sync-agents.sh
+t_sync() {
+  local Y="$TPL/sync-agents.sh" P="$TMP/sy/p" O="$TMP/sy/other"
+  mkdir -p "$TMP/sy"; new_project "$P" remote; cd "$P" || return
+  skill .claude/skills keep --- "name: keep" "description: Kept." --- "# v1"
+  skill .claude/skills old --- "name: old" "description: Old." --- "# x"
+  mkdir -p .claude/skills/old/scripts; echo x > .claude/skills/old/scripts/run.sh
+  mkdir -p .agents/skills; ln -s ../../.claude/skills/keep .agents/skills/keep; ln -s ../../.claude/skills/old .agents/skills/old
+  git add -A; git commit -qm skills; git push -q origin main 2>/dev/null
+  git switch -q -c feat/t; echo code > app.txt; git add app.txt; git commit -qm "feat: code"
+  git clone -q "$P.git" "$O" 2>/dev/null; cd "$O" || return
+  skill .claude/skills new --- "name: new" "description: New." --- "# x"; ln -s ../../.claude/skills/new .agents/skills/new
+  printf '%s\n' "---" "name: keep" "description: Kept." "---" "# v2" > .claude/skills/keep/SKILL.md
+  git rm -rq .claude/skills/old .agents/skills/old; printf '# Learned rules\n\n## 001 — x\nRule.\n' > LEARNED-RULES.md
+  git add -A; git commit -qm "chore(agents): skills"; git push -q origin main 2>/dev/null
+  cd "$P" || return
+  ok  "dry-run lists without changing" sh -c "'$Y' --dry-run | grep -q 'added skill: new' && test -z \"\$(git status --short)\" && test ! -e .claude/skills/new"
+  echo staged > other.txt; git add other.txt
+  ok  "sync runs" "$Y"
+  ok  "skill added, with its Codex link" test -f .claude/skills/new/SKILL.md -a -L .agents/skills/new
+  ok  "skill updated" grep -q "# v2" .claude/skills/keep/SKILL.md
+  ok  "skill removed, with its Codex link" test ! -e .claude/skills/old -a ! -L .agents/skills/old
+  ok  "LEARNED-RULES.md brought" test -f LEARNED-RULES.md
+  ok  "commit apart with the sync subject" test "$(git log -1 --format=%s)" = "chore(agents): sync skills and rules from main"
+  ok  "other staged file left out of the commit" sh -c "git diff --cached --name-only | grep -qx other.txt"
+  git commit -qm "feat: other"
+  ok  "no difference with main on synced paths" test -z "$(git diff origin/main -- .claude/skills .agents/skills LEARNED-RULES.md)"
+  ok  "second run: already up to date" sh -c "'$Y' | grep -q 'already up to date'"
+  cd "$O" || return; printf '%s\n' "---" "name: keep" "description: Kept." "---" "# v3" > .claude/skills/keep/SKILL.md
+  git commit -qam "chore(agents): keep v3"; git push -q origin main 2>/dev/null; cd "$P" || return
+  ok  "later sync after an earlier sync" sh -c "'$Y' && grep -q '# v3' .claude/skills/keep/SKILL.md"
+  ok  "merge into main without conflict" sh -c "git switch -q main && git pull -q --ff-only && git merge -q --no-edit feat/t && git switch -q feat/t"
+  echo "# mine" >> .claude/skills/keep/SKILL.md
+  ko  "uncommitted skill change refused" "$Y"
+  git commit -qam "feat: touch skill"
+  ko  "branch that changed a skill itself refused" "$Y"
+  git switch -q main
+  ko  "on main: refused (use git pull)" "$Y"
+  cd "$TMP" || return
+}
+
 run_group check-skill t_check
 run_group main-write t_records
 run_group claim t_claim
 run_group pre-commit t_precommit
 run_group install t_install
 run_group hooks t_hooks
+run_group sync t_sync
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
