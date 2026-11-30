@@ -7,7 +7,10 @@
 #   record.sh list [ready|to-evaluate|done|active] [--fetch]   ids, comma-separated (active = to-evaluate + ready)
 #   record.sh new <slug> <type> <trigger> <problem> <expected> [example]
 #   record.sh hit <id>                                  one more occurrence (moves to ready/ at the threshold)
+#   record.sh pending <id> skill|rule <name> <pr>       PR opened: notes it, the record stays in ready/
 #   record.sh close <id> <result>                       fills "Result" and moves to done/
+# A pending record is closed by itself once its skill (.claude/skills/<name>/SKILL.md) or its
+# rule ("## NNN — " heading in LEARNED-RULES.md) is on the main branch (checked by "list").
 #   record.sh path <id>                                 path of the record in the hidden worktree
 #   record.sh sync                                      updates the hidden worktree, pushes pending commits
 # <id> is the number (007) or the full name (007-docker-rebuild). Needs only git.
@@ -189,6 +192,54 @@ commit() { wt add -A -- "$SUB" && wt commit -q --no-verify -m "$1" -- "$SUB" || 
 
 today() { date +%Y-%m-%d; }
 
+set_result() {
+  RES="$2" awk '
+    function val(s, v,   i) { i = index(s, ":** "); return i ? substr(s, 1, i + 3) v : s }
+    /^- \*\*(Result|Résultat)/ { print val($0, ENVIRON["RES"]); found = 1; next }
+    { print }
+    END { if (!found) exit 3 }' "$1" > "$1.tmp" || { rm -f "$1.tmp"; die "no Result line in $(basename "$1" .md)"; }
+  mv -f "$1.tmp" "$1"
+}
+
+result_of() {
+  awk '/^- \*\*(Result|Résultat)/ { i = index($0, ":** "); if (i) print substr($0, i + 4); exit }' "$1"
+}
+
+# close_record <file> <result>: fills Result, moves to done/, commits (no push).
+close_record() {
+  local f="$1" id
+  id="$(basename "$f" .md)"
+  set_result "$f" "$2"
+  mkdir -p "$WT/$SUB/done"
+  wt mv "${f#"$WT/"}" "$SUB/done/$id.md" 2>/dev/null || mv "$f" "$WT/$SUB/done/$id.md" || die "cannot move $id to done/"
+  commit "chore(agents): close friction $id ($2)"
+}
+
+# Closes the pending records whose skill or rule has reached the main branch.
+close_merged() {
+  local f id res kind name pr num changed=0
+  for f in "$WT/$SUB/ready"/*.md; do
+    [ -f "$f" ] || continue
+    res="$(result_of "$f")"
+    case "$res" in "pending: "*) ;; *) continue ;; esac
+    set -- ${res#pending: }
+    kind="${1:-}"; name="${2:-}"; pr="${3:-}"
+    id="$(basename "$f" .md)"; num="${id%%-*}"
+    if [ "$kind" = skill ]; then
+      git -C "$root" cat-file -e "$base:.claude/skills/$name/SKILL.md" 2>/dev/null || continue
+      close_record "$f" "skill $name (PR $pr)"
+    elif [ "$kind" = rule ]; then
+      git -C "$root" show "$base:LEARNED-RULES.md" 2>/dev/null | grep -q "^## $num " || continue
+      if [ "$(lang)" = fr ]; then close_record "$f" "règle dans LEARNED-RULES.md (PR $pr)"
+      else close_record "$f" "rule in LEARNED-RULES.md (PR $pr)"; fi
+    else continue; fi
+    echo "ai-kit record: $id closed, its PR $pr is merged" >&2
+    changed=1
+  done
+  [ "$changed" = 1 ] && publish >/dev/null
+  return 0
+}
+
 cmd="${1:-}"; [ $# -gt 0 ] && shift
 case "$cmd" in
   list)
@@ -200,8 +251,18 @@ case "$cmd" in
     [ "$do_fetch" = 1 ] && fetch 5
     setup; refresh
     [ "$do_fetch" = 1 ] && publish >/dev/null 2>&1
+    close_merged 2>/dev/null
     [ "$folder" = active ] && folder="to-evaluate ready"
-    for d in $folder; do ls "$WT/$SUB/$d" 2>/dev/null; done | grep '\.md$' | sed 's/\.md$//' | sort | paste -sd, -
+    for d in $folder; do
+      for f in "$WT/$SUB/$d"/*.md; do
+        [ -f "$f" ] || continue
+        res="$(result_of "$f")"
+        case "$res" in
+          "pending: "*) set -- ${res#pending: }; echo "$(basename "$f" .md) (PR ${3:-?} pending)" ;;
+          *) basename "$f" .md ;;
+        esac
+      done
+    done | sort | paste -sd, - | sed 's/,/, /g'
     ;;
   path)
     [ $# -eq 1 ] || die "usage: path <id>"
@@ -272,27 +333,32 @@ case "$cmd" in
     publish; rc=$?
     echo "ai-kit record: $id at $count occurrence(s)$( [ "$count" -ge "$THRESHOLD" ] && echo ", ready for learn-skill")"; exit "$rc"
     ;;
+  pending)
+    [ $# -eq 4 ] || die "usage: pending <id> skill|rule <name> <pr>"
+    case "$2" in skill|rule) ;; *) die "pending: kind must be skill or rule" ;; esac
+    case "$3" in *[!a-z0-9-]*|"") die "pending: bad name $3" ;; esac
+    pr="#${4#\#}"
+    lock; fetch 30; setup; refresh
+    f="$(find_record "$1")" || exit 1
+    id="$(basename "$f" .md)"
+    case "$f" in */ready/*) ;; *) die "$id is not in ready/" ;; esac
+    set_result "$f" "pending: $2 $3 $pr"
+    commit "chore(agents): friction $id pending ($2 $3, PR $pr)"
+    publish; rc=$?
+    echo "ai-kit record: $id waits for PR $pr; closed by itself once merged"; exit "$rc"
+    ;;
   close)
     [ $# -eq 2 ] || die "usage: close <id> <result>"
     lock; fetch 30; setup; refresh
     f="$(find_record "$1")" || exit 1
     id="$(basename "$f" .md)"
     case "$f" in */done/*) die "$id is already closed" ;; esac
-    RES="$2" awk '
-      function val(s, v,   i) { i = index(s, ":** "); return i ? substr(s, 1, i + 3) v : s }
-      /^- \*\*(Result|Résultat)/ { print val($0, ENVIRON["RES"]); found = 1; next }
-      { print }
-      END { if (!found) exit 3 }' "$f" > "$f.tmp" || { rm -f "$f.tmp"; die "no Result line in $id"; }
-    mv -f "$f.tmp" "$f"
-    mkdir -p "$WT/$SUB/done"
-    src="${f#"$WT/"}"
-    git -C "$WT" mv "$src" "$SUB/done/$id.md" 2>/dev/null || mv "$f" "$WT/$SUB/done/$id.md" || die "cannot move $id to done/"
-    commit "chore(agents): close friction $id ($2)"
+    close_record "$f" "$2"
     publish; rc=$?
     echo "ai-kit record: $id closed ($2)"; exit "$rc"
     ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
     [ -z "$cmd" ] || [ "$cmd" = help ] || [ "$cmd" = -h ] || exit 1
     ;;
 esac

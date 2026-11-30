@@ -1,6 +1,6 @@
 ---
 name: learn-skill
-description: Capitalise sur une erreur récurrente ou une procédure complexe en proposant une règle pour CLAUDE.md ou une nouvelle skill (projet par défaut, partagée entre Claude Code et Codex, vérifiée par script). À utiliser seulement quand l'utilisateur le demande explicitement (`/learn-skill` dans Claude Code, `$learn-skill` dans Codex).
+description: Capitalise sur une erreur récurrente ou une procédure complexe en proposant une règle pour LEARNED-RULES.md ou une nouvelle skill (projet par défaut, partagée entre Claude Code et Codex, vérifiée par script). À utiliser seulement quand l'utilisateur le demande explicitement (`/learn-skill` dans Claude Code, `$learn-skill` dans Codex).
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ Dans cette skill, `CHECK` désigne le script de vérification copié dans le pro
 `KIT` désigne le dossier du kit : `KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`.
 
 ## Étape 1 : Diagnostic & choix du support
-- **Règle dans `CLAUDE.md`** : règle courte (1-2 lignes) permanente sur tout le projet. Elle vaut aussi pour Codex, qui lit `CLAUDE.md` via `AGENTS.md`.
+- **Règle dans `LEARNED-RULES.md`** : règle courte (1-2 lignes) permanente sur tout le projet, sous un titre `## NNN — <slug>` (numéro du record dont tu pars) ou `## <slug>` sans record. `CLAUDE.md` le charge, et Codex le lit via `AGENTS.md`.
 - **Skill (`SKILL.md`)** : procédure détaillée, pattern technique précis ou piège spécifique (chargée à la demande).
 
 ## Étape 2 : Portée de la skill
@@ -26,7 +26,7 @@ Dans cette skill, `CHECK` désigne le script de vérification copié dans le pro
 **Avant une skill globale**, vérifie qu'elle ne cite rien de propre au projet : langage, framework, outil, dépendance, chemin, commande ou nom de fichier du projet. Si c'est le cas, **ne la mets pas en globale** : liste-moi les éléments trouvés et propose la portée projet. Elle ne passe en globale que si je confirme après avoir vu cette liste.
 
 ## Étape 3 : Rédaction avec parité Claude Code / Codex
-Rédige la skill en français (langue du projet), en suivant `~/.claude/templates/fr/SKILL.tpl.md`. Le `name` doit être identique au nom du dossier. Style d'écriture : phrases courtes et complètes, sans remplissage ; frontmatter, commandes, chemins et blocs de code gardés tels quels (même style pour une règle de `CLAUDE.md`).
+Rédige la skill en français (langue du projet), en suivant `~/.claude/templates/fr/SKILL.tpl.md`. Le `name` doit être identique au nom du dossier. Style d'écriture : phrases courtes et complètes, sans remplissage ; frontmatter, commandes, chemins et blocs de code gardés tels quels (même style pour une règle de `LEARNED-RULES.md`).
 
 Toute mention propre à l'un des deux agents doit donner l'équivalent de l'autre :
 
@@ -49,7 +49,7 @@ Après autorisation, pour une skill projet ou une règle, travaille sur une bran
 - `git status` doit être propre ; sinon arrête-toi et propose de finir ou commiter le ticket en cours d'abord.
 - Crée `chore/agents-<nom>` depuis la branche principale à jour.
 
-- **Règle** : ajoute-la à `CLAUDE.md` (qui doit rester < 150 lignes).
+- **Règle** : ajoute-la à `LEARNED-RULES.md` (`CLAUDE.md` + `LEARNED-RULES.md` doivent rester < 150 lignes à eux deux).
 - **Skill projet** (depuis la racine du dépôt) :
   1. écris `.claude/skills/<nom>/SKILL.md` ;
   2. `mkdir -p .agents/skills && ln -s ../../.claude/skills/<nom> .agents/skills/<nom>` (lien relatif, valable après un clone) ;
@@ -61,10 +61,13 @@ Après autorisation, pour une skill projet ou une règle, travaille sur une bran
 
 Donne la sortie du script comme preuve. Si elle contient `FAIL`, corrige uniquement les points signalés, montre-moi la correction et attends mon accord avant de relancer.
 
-**Clôture du record** (si tu es parti d'un record) : `R close <id> "<résultat>"` remplit sa ligne « Résultat », le déplace dans `done/` et le pousse sur main, dans les trois cas : `skill <nom> (PR #<n>)` une fois la PR ouverte ; `règle dans CLAUDE.md (PR #<n>)` de même ; `abandonnée (<raison>)` si je refuse la proposition à l'étape 4 (doublon, inutile, bug déjà corrigé). Ne modifie ni ne commite jamais le record à la main.
+**Suivi du record** (si tu es parti d'un record), avec `R`, qui pousse sur main ; ne modifie ni ne commite jamais le record à la main :
+- skill projet ou règle, une fois la PR ouverte : `R pending <id> skill|rule <nom> <numéro de PR>`. Le record reste dans `ready/` et se clôt tout seul une fois la PR fusionnée. Si la PR est refusée, il y reste : je choisis de relancer `learn-skill` ou de l'abandonner ;
+- skill globale, une fois commitée dans le kit : `R close <id> "skill globale <nom>"` ;
+- abandon (je refuse la proposition à l'étape 4 ou une PR refusée : doublon, inutile, bug déjà corrigé) : `R close <id> "abandonnée (<raison>)"`.
 
 ## Étape 6 : Commit (et push pour une skill globale)
 Une fois la sortie en `PASS`, propose le commit et attends mon accord (un accord pour « commit puis push » vaut pour les deux) :
-- **Skill projet ou règle** : commit sur la branche `chore/agents-<nom>`, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>` et `.claude/skills/.validated` (ou `CLAUDE.md` pour une règle). Le `pre-commit` du projet revérifie la skill. Puis propose le push et une PR dédiée (`gh pr create`, après mon accord).
+- **Skill projet ou règle** : commit sur la branche `chore/agents-<nom>`, avec `.claude/skills/<nom>/`, le lien `.agents/skills/<nom>` et `.claude/skills/.validated` (ou `LEARNED-RULES.md` pour une règle). Le `pre-commit` du projet revérifie la skill. Puis propose le push et une PR dédiée (`gh pr create`, après mon accord).
 - **Skill globale** : commit dans le dépôt du kit (`git -C "$KIT" …`), avec `skills/<nom>/` et `skills/.validated`. Le `pre-commit` du kit revérifie la skill. Puis, si le dépôt du kit a un remote (`git -C "$KIT" remote`), propose le push.
 - Titre du commit : `chore(agents): add skill <nom>` (ou `add rule …`).

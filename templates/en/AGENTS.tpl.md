@@ -1,6 +1,6 @@
 # AGENTS.md — {{PROJECT_NAME}}
 
-Project rules are in `CLAUDE.md`: read it at the start of every session and follow it, as well as the files it lists.
+Project rules are in `CLAUDE.md` and `LEARNED-RULES.md`: read both at the start of every session and follow them, as well as the files they list.
 
 ## Security (Codex)
 - Never read or modify `.env`, `.env.*` (except `.env.example`) or any secrets file: no rule blocks your file reading, this ban relies on you.

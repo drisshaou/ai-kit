@@ -7,7 +7,7 @@
           {
             "type": "command",
             "statusMessage": "ai-kit: skill check, CLAUDE.md budget and ready records",
-            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; c=\"$root/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$root/.claude/skills\" --changed --agents \"$root/.agents/skills\" 2>/dev/null; \"$c\" budget \"$root/CLAUDE.md\" 150 2>/dev/null; rec=\"$root/.claude/skills/learn-skill/scripts/record.sh\"; l=$(cd \"$root\" && [ -x \"$rec\" ] && \"$rec\" list ready --fetch 2>/dev/null); [ -n \"$l\" ] && echo \"ai-kit: skill records ready: $l -> suggest \\$learn-skill at the end of the task\"; true"
+            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; c=\"$root/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$root/.claude/skills\" --changed --agents \"$root/.agents/skills\" 2>/dev/null; \"$c\" budget \"$root/CLAUDE.md\" 150 \"$root/LEARNED-RULES.md\" 2>/dev/null; rec=\"$root/.claude/skills/learn-skill/scripts/record.sh\"; l=$(cd \"$root\" && [ -x \"$rec\" ] && \"$rec\" list ready --fetch 2>/dev/null); [ -n \"$l\" ] && echo \"ai-kit: skill records ready: $l -> suggest \\$learn-skill at the end of the task\"; true"
           }
         ]
       }

@@ -5,6 +5,7 @@ You are my co-developer on this project. "I", "me" and "my approval" mean the pe
 ## 1. Session Start
 Before any work, read this file, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md`.
 - **Templates language:** `en` (`~/.claude/templates/en/`)
+- **Learned rules:** @LEARNED-RULES.md (added by `learn-skill`; they apply like this file)
 - **Kit files:** `AGENTS.md` (pointer for Codex), `docs/specs/`, `docs/tickets/`, `docs/adr/`, `docs/drafts/`
 
 ## 2. Clarify First
@@ -18,7 +19,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - **Tests:** follow `docs/TESTING.md`. A bug fix or feature comes with a test replaying the exact user behavior.
 - **Security:** NEVER hardcode passwords, API keys or tokens; use environment variables (`.env`).
 - **Dependencies:** new dependency, even when requested: first propose a solution without it if one exists, then wait for my approval.
-- **Continuous Learning:** when you fix a mistake or redo a procedure by hand, run `R list active` (`R` = `.claude/skills/learn-skill/scripts/record.sh`). Same friction → `R hit <id>`; otherwise `R new <slug> <type> "<trigger>" "<problem>" "<expected skill>"` (type: Repetition, Failure, Missing context or Loop). The script numbers, dates, counts, moves the record to `ready/` at 3 occurrences and pushes it to main: never edit or commit `docs/skill-backlog/` by hand. No approval needed; mention it in your summary. When it says "ready", suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task.
+- **Continuous Learning:** when you fix a mistake or redo a procedure by hand, run `R list active` (`R` = `.claude/skills/learn-skill/scripts/record.sh`). Same friction → `R hit <id>`; otherwise `R new <slug> <type> "<trigger>" "<problem>" "<expected skill>"` (type: Repetition, Failure, Missing context or Loop). The script numbers, dates, counts, moves the record to `ready/` at 3 occurrences and pushes it to main: never edit or commit `docs/skill-backlog/` by hand. No approval needed; mention it in your summary. When it says "ready", suggest `/learn-skill` (`$learn-skill` in Codex) at the end of the task; never for a record marked "pending" (its PR waits for review).
 - **Skills:** in `.claude/skills/`, linked for Codex in `.agents/skills/`; checked automatically (session start hook and Git `pre-commit`).
 - **Workflow** (`$name` in Codex):
   1. `/write-feature-spec setup` → `docs/specs/00-setup.md` (technical base).
@@ -32,7 +33,7 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
   - **Branches:** one per ticket (1 ticket = 1 branch = 1 PR): `feat/<short-name>`, `fix/<short-name>`, `refactor/<short-name>`
   - **Commits:** `type(scope): summary` (imperative, max 72 chars, no final period)
   - **Types:** `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`
-  - **Agent changes apart:** changes to how agents work (`.claude/skills/`, `.agents/skills/`, `CLAUDE.md`) always go in their own commits, never mixed with code: `chore(agents): <summary>`. Records (`docs/skill-backlog/`) never go in a commit of yours: `record.sh` pushes them to main (the pre-commit blocks them).
+  - **Agent changes apart:** changes to how agents work (`.claude/skills/`, `.agents/skills/`, `CLAUDE.md`, `LEARNED-RULES.md`) always go in their own commits, never mixed with code: `chore(agents): <summary>`. Records (`docs/skill-backlog/`) never go in a commit of yours: `record.sh` pushes them to main (the pre-commit blocks them).
 
 ## 4. Project Documentation (approval required)
 - Keep up to date: `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`.
@@ -41,8 +42,8 @@ If my request is ambiguous or you are unsure of the approach, **stop and ask spe
 - **All tickets of a spec done:** propose the spec status "Implemented" and ticking its `ROADMAP.md` line.
 - `CHANGELOG.md`: Keep a Changelog, entries under `Unreleased`.
 - Postponed or incomplete tasks go in `BACKLOG.md` under "Postponed / Incomplete". Never delete an older entry until done.
-- **Exceptions to approval** (done without waiting, then reported): adding a line under "Postponed / Incomplete" in `BACKLOG.md` (in "Reports : …"); creating or incrementing a record with `record.sh`, which pushes it to main (in your summary); writing my name in a ticket's Assignee line (`implement-ticket`). Anything else, including editing or removing a BACKLOG entry, needs approval; `CLAUDE.md` and skills never change without it.
-- **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`. `CLAUDE.md` and skills are shared: they change only through a pull request reviewed by the team.
+- **Exceptions to approval** (done without waiting, then reported): adding a line under "Postponed / Incomplete" in `BACKLOG.md` (in "Reports : …"); creating or incrementing a record with `record.sh`, which pushes it to main (in your summary); writing my name in a ticket's Assignee line (`implement-ticket`). Anything else, including editing or removing a BACKLOG entry, needs approval; `CLAUDE.md`, `LEARNED-RULES.md` and skills never change without it.
+- **This file (`CLAUDE.md`):** only rules about how you work (method, communication, security, Git). Changed **only with my explicit authorization**; otherwise propose and wait. Project facts go elsewhere: stack and commands in `docs/DEVELOPMENT.md`, decisions in `docs/adr/`, milestones in `ROADMAP.md`, tests in `docs/TESTING.md`. `CLAUDE.md`, `LEARNED-RULES.md` and skills are shared: they change only through a pull request reviewed by the team.
 - **Shared files:** in `CHANGELOG.md`, `BACKLOG.md` and `docs/DEVELOPMENT.md`, only add your lines at the end of the right section; never reorder or rewrite other lines (fewer merge conflicts).
 - **Writing style** (this file and skills): short complete sentences, no filler; keep commands, paths, code blocks and `/name` ↔ `$name` verbatim.
 

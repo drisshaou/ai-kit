@@ -23,7 +23,7 @@ Analyze the current directory (`ls -la`, `git status`, config files: `package.js
 - **containers**: `Dockerfile`, `compose.yaml`/`compose.yml`/`docker-compose.yml`/`docker-compose.yaml`, `.devcontainer/`, and the declared services;
 - **installed runtime versions** of the stack (`node -v`, `python3 --version`…), to check before proposing a version;
 - **existing Git hooks**: `git config core.hooksPath`, `.git/hooks/` (except `*.sample`), `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`;
-- kit files already present (`CLAUDE.md`, `AGENTS.md`, `ROADMAP.md`, `docs/DEVELOPMENT.md`, `.claude/settings.json`, `.claude/skills/`, `.codex/hooks.json`…).
+- kit files already present (`CLAUDE.md`, `LEARNED-RULES.md`, `AGENTS.md`, `ROADMAP.md`, `docs/DEVELOPMENT.md`, `.claude/settings.json`, `.claude/skills/`, `.codex/hooks.json`…).
 
 - **Reliable detection:** never pass `*` patterns or names that may not exist directly to `ls` (in zsh, one pattern with no match makes the whole command fail and hides the other results). List the directory once with `ls -a` (and `find . -maxdepth 3 -not -path './.git/*' -not -path '*/node_modules/*'` for subfolders), then look for the names above in that output.
 
@@ -41,7 +41,7 @@ End with a summary of the interview and wait for my validation.
 
 ## Phase 3: Generating the structure
 Once the summary is validated, generate, strictly following the templates:
-1. `CLAUDE.md` from `CLAUDE.tpl.md` (strictly < 150 lines): rules only, no project facts.
+1. `CLAUDE.md` from `CLAUDE.tpl.md` (strictly < 150 lines): rules only, no project facts. `LEARNED-RULES.md` from `LEARNED-RULES.tpl.md` (header only: rules learned later with `learn-skill`).
 2. `docs/DEVELOPMENT.md` from `DEVELOPMENT.tpl.md` (stack, containers, folders, commands). `{{CMD_FORMAT}}`, `{{CMD_LINT}}`, `{{CMD_TYPECHECK}}`: three separate commands (formatter such as Prettier or Black, linter, type-checker such as `tsc --noEmit` or mypy); a missing tool gives `none` (en) / `aucun` (fr), and installing one is a new dependency (dedicated ticket, after my approval). `{{CONTAINERS}}`: the tool and services, and where commands run (e.g. `Docker Compose (web, api), commands run in the containers`), or `none` / `aucun`.
 3. `AGENTS.md` from `AGENTS.tpl.md`.
 4. `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md` from their templates. In `ROADMAP.md`: one `- [ ]` line per feature (spec numbers `01`, `02`… in order), as many milestones as validated, one line per out-of-scope item. `{{SETUP_SCOPE}}`: only what the base really covers (e.g. `repo setup, Docker Compose, DB, .env.example`; CI only if planned).
