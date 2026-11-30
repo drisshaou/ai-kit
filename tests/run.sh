@@ -230,7 +230,7 @@ t_hooks() {
   local P="$TMP/hk/p" S out
   mkdir -p "$TMP/hk"; new_project "$P" remote
   S="$P/.claude/skills/learn-skill/scripts"; mkdir -p "$S"
-  cp "$TPL/check-skill.sh" "$TPL/main-write.sh" "$S/"
+  cp "$TPL/check-skill.sh" "$TPL/main-write.sh" "$TPL/session-start.sh" "$S/"
   skill "$P/.claude/skills" learn-skill --- "name: learn-skill" "description: Learns. Use only when asked." --- "# x"
   cd "$P" || return
   for i in 1 2 3; do [ "$i" = 1 ] && "$S/main-write.sh" new rebuild Repetition t p e >/dev/null 2>&1 || "$S/main-write.sh" hit 001 >/dev/null 2>&1; done
@@ -238,6 +238,11 @@ t_hooks() {
   ok  "Claude hook lists the ready record" sh -c "printf '%s' '$out' | grep -q 'ready: 001-rebuild'"
   out="$(bash -c "$(hook_cmd "$TPL/codex-hooks.tpl.json")" 2>&1)"
   ok  "Codex hook lists the ready record" sh -c "printf '%s' '$out' | grep -q 'ready: 001-rebuild'"
+  ok  "Codex hook names the Codex call" sh -c "printf '%s' '$out' | grep -qF '\$learn-skill'"
+  "$S/main-write.sh" pending 001 skill rebuild 7 >/dev/null 2>&1
+  out="$(CLAUDE_PROJECT_DIR="$P" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  ok  "record with an open PR not suggested" sh -c "printf '%s' '$out' | grep -q 'waiting for their PR: 001-rebuild' && ! printf '%s' '$out' | grep -q 'records ready'"
+  ok  "silent hook when nothing to say" test -z "$(cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP/none" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
   cd "$TMP" || return
 }
 

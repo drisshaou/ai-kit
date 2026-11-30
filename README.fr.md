@@ -103,7 +103,7 @@ L'agent demande d'abord la **langue du projet** (`fr` / `en`) : tous les fichier
 - `CLAUDE.md` (uniquement des règles sur la façon de travailler de l'agent, < 150 lignes) et `LEARNED-RULES.md` (règles apprises ensuite avec `learn-skill`, chargé par `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, conteneurs, dossiers, commandes dev/format/lint/type-check/build) et `AGENTS.md` (pour Codex : renvoi vers `CLAUDE.md`, interdiction de lire `.env` et obligation de signaler une commande refusée)
 - `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`
 - `docs/TESTING.md` (outil, emplacement, nommage, commandes de test, format de preuve). Son statut vaut « Existant », « Mis en place le … » ou « Non installé » : dans ce dernier cas, `implement-ticket` s'arrête et propose d'abord le ticket de mise en place de l'outil.
-- **Les 8 skills du workflow** dans `.claude/skills/` (dans la langue choisie), leurs liens Codex dans `.agents/skills/`, les scripts `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh` et `sync-agents.sh`, et les templates qu'elles utilisent ensuite (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) dans `.claude/templates/`, pour qu'un clone marche sans le kit ; elles sont validées dès la copie
+- **Les 8 skills du workflow** dans `.claude/skills/` (dans la langue choisie), leurs liens Codex dans `.agents/skills/`, les scripts `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh` et `session-start.sh`, et les templates qu'elles utilisent ensuite (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) dans `.claude/templates/`, pour qu'un clone marche sans le kit ; elles sont validées dès la copie
 - `.claude/settings.json` et `.codex/hooks.json` (hooks de vérification des skills ; permissions côté Claude)
 - `.codex/rules/default.rules` (commandes interdites côté Codex)
 - `.githooks/pre-commit` si aucun hook Git n'existait ; sinon, après ton accord, une ligne qui appelle `pre-commit-check.sh` dans le hook existant (Husky, lefthook, pre-commit…)
@@ -161,11 +161,11 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # avertit si l
 
 - `check` et `budget` ne modifient aucun fichier ; seul `validate` écrit l'empreinte.
 - Les empreintes des skills validées sont dans `.claude/skills/.validated` pour un projet et dans `skills/.validated` pour le kit (à versionner).
-- **Début de session** (Claude et Codex) : le hook lance `check --changed` et `budget` sur `CLAUDE.md` + `LEARNED-RULES.md`, puis liste les records prêts (`main-write.sh list ready`). S'il n'y a rien à signaler, il n'affiche rien et ne coûte aucun token. Hors dépôt Git (avant `git init`), le hook Codex contrôle le dossier courant. Si le script est absent, le hook ne fait rien.
+- **Début de session** (Claude et Codex) : les deux hooks appellent le même script, `session-start.sh` : il lance `check --changed` et `budget` sur `CLAUDE.md` + `LEARNED-RULES.md`, puis liste les records prêts, sauf ceux dont la PR est déjà ouverte. S'il n'y a rien à signaler, il n'affiche rien et ne coûte aucun token. Hors dépôt Git (avant `git init`), le hook Codex contrôle le dossier courant. Si le script est absent, le hook ne fait rien.
 - **Commit** : le `pre-commit` bloque si une skill du projet n'est pas conforme. Comme le script est copié dans le projet, ces contrôles fonctionnent aussi sur un clone où le kit n'est pas installé.
 
 ### Tests du kit (`tests/run.sh`)
 
-`tests/run.sh` teste les scripts du kit (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `install.sh`, les hooks de session) dans des dossiers temporaires, avec un faux `HOME` et des dépôts distants locaux : il ne touche jamais ta machine. Il ne demande que bash et git, et prend quelques secondes. `tests/run.sh claim` ne lance que les groupes dont le nom contient `claim`. Le `pre-commit` du kit le lance quand un script shell est ajouté au commit.
+`tests/run.sh` teste les scripts du kit (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `install.sh`, les hooks de session) dans des dossiers temporaires, avec un faux `HOME` et des dépôts distants locaux : il ne touche jamais ta machine. Il ne demande que bash et git, et prend quelques secondes. `tests/run.sh claim` ne lance que les groupes dont le nom contient `claim`. Le `pre-commit` du kit le lance quand un script shell est ajouté au commit.
 
 **Contribuer :** chaque changement d'un script du kit arrive avec ses tests dans `tests/run.sh`.
