@@ -150,8 +150,8 @@ A template is never run: the agent copies it into your project, replacing the `{
 | `codex-rules.tpl.rules` | `.codex/rules/default.rules` | `init-project` | Once |
 | `pre-commit.tpl.sh` | `.githooks/pre-commit` | `init-project` | Once, if no Git hook existed |
 | `pre-commit-check.sh` | `.claude/skills/learn-skill/scripts/pre-commit-check.sh` | `init-project` | Once; called by `.githooks/pre-commit` or by the existing hook tool |
-| `skills/*` (chosen language) | `.claude/skills/*` + links `.agents/skills/*` | `init-project` | Once |
-| `check-skill.sh` | `.claude/skills/learn-skill/scripts/check-skill.sh` | `init-project` | Once |
+| `skills/*` (chosen language) | `.claude/skills/*` + links `.agents/skills/*` | `init-files.sh` (run by `init-project`) | Once; a rerun adds new skills and keeps existing ones |
+| `check-skill.sh`, `main-write.sh`, `sync-agents.sh`, `session-start.sh` | `.claude/skills/learn-skill/scripts/` | `init-files.sh` (run by `init-project`) | Once; a rerun replaces them with the kit version |
 | `SPEC.tpl.md` | `docs/specs/NN-<slug>.md` | `write-feature-spec` | For each feature |
 | `TICKET.tpl.md` | `docs/tickets/NN-NN-<slug>.md` | `plan-spec-tickets` | For each validated spec |
 | `SKILL.tpl.md` | `.claude/skills/<name>/SKILL.md` | `learn-skill` | For each new skill |
