@@ -55,7 +55,8 @@ ai-kit/
 ├── GUIDE.md · GUIDE.fr.md       # vue d'ensemble et dictionnaire (en / fr)
 ├── docs/assets/                 # images du workflow du README (restent dans le kit)
 ├── install.sh
-├── .githooks/pre-commit         # vérifie skills, symétrie fr/en et budgets
+├── .githooks/pre-commit         # vérifie skills, symétrie fr/en et budgets ; lance les tests quand un script change
+├── tests/run.sh                 # tests des scripts du kit, sur des dépôts jetables
 ├── skills/                      # skills globales (Claude + Codex)
 │   └── init-project/            # seule skill globale du kit, bilingue
 └── templates/
@@ -161,3 +162,9 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # avertit si l
 - Les empreintes des skills validées sont dans `.claude/skills/.validated` pour un projet et dans `skills/.validated` pour le kit (à versionner).
 - **Début de session** (Claude et Codex) : le hook lance `check --changed` et `budget` sur `CLAUDE.md` + `LEARNED-RULES.md`, puis liste les records prêts (`main-write.sh list ready`). S'il n'y a rien à signaler, il n'affiche rien et ne coûte aucun token. Hors dépôt Git (avant `git init`), le hook Codex contrôle le dossier courant. Si le script est absent, le hook ne fait rien.
 - **Commit** : le `pre-commit` bloque si une skill du projet n'est pas conforme. Comme le script est copié dans le projet, ces contrôles fonctionnent aussi sur un clone où le kit n'est pas installé.
+
+### Tests du kit (`tests/run.sh`)
+
+`tests/run.sh` teste les scripts du kit (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `install.sh`, les hooks de session) dans des dossiers temporaires, avec un faux `HOME` et des dépôts distants locaux : il ne touche jamais ta machine. Il ne demande que bash et git, et prend quelques secondes. `tests/run.sh claim` ne lance que les groupes dont le nom contient `claim`. Le `pre-commit` du kit le lance quand un script shell est ajouté au commit.
+
+**Contribuer :** chaque changement d'un script du kit arrive avec ses tests dans `tests/run.sh`.
