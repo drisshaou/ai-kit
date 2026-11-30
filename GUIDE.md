@@ -53,7 +53,8 @@ Four ideas to keep in mind:
 | Agent | AI program working in your project: reads and writes files, runs commands. Here: Claude Code and Codex. |
 | Claude Code | Anthropic's agent, in a terminal (`claude`) or in the VS Code extension. |
 | Codex | OpenAI's agent, in a terminal (`codex`), extension or app. |
-| `CLAUDE.md` | Rules about how the agent works, at the root (no project facts). Claude reads it at the start of each session. Budget: 150 lines. |
+| `CLAUDE.md` | Rules about how the agent works, at the root (no project facts). Claude reads it at the start of each session. Budget: 150 lines, together with `LEARNED-RULES.md`. |
+| `LEARNED-RULES.md` | Rules learned with `learn-skill`, at the root. Loaded by `CLAUDE.md` (`@LEARNED-RULES.md`) and read by Codex through `AGENTS.md`; changed only through a reviewed PR, like `CLAUDE.md`. |
 | `docs/DEVELOPMENT.md` | Project facts the agent needs: stack, containers, folders, dev/format/lint/type-check/build commands. |
 | `AGENTS.md` | File read by Codex: points to `CLAUDE.md`, forbids reading `.env` and asks to report any refused command. |
 | Session | A conversation with an agent, from its launch to its closing or to `/clear`. |
@@ -123,7 +124,7 @@ Four ideas to keep in mind:
 | Acceptance criterion | Verifiable condition saying a ticket succeeded (AC1, AC2…). |
 | Definition of Done | List of what must be true to call it "done". |
 | ADR | Note recording an architecture decision and why it was made. |
-| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (2 occurrences, `learn-skill` suggested), `done/` (closed records with their result: skill, `CLAUDE.md` rule or dropped; read only when needed). |
+| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (3 occurrences, `learn-skill` suggested), `done/` (closed records with their result: skill, `LEARNED-RULES.md` rule or dropped; read only when needed). A record whose PR is open stays in `ready/`, marked pending, and closes by itself once the PR is merged. Written only by `record.sh`, which pushes them straight to `main`. |
 | Pass/Fail checklist | End-of-work review. Each verifiable Pass gives its evidence (command + result, branch, files). |
 | "Reports : …" | Line of the report listing what is postponed (or "none" / « aucun nouveau », depending on the reply language). |
 | Conventional Commits | Commit message format: `type(scope): summary` (e.g. `feat(auth): add login`). |
@@ -136,6 +137,7 @@ A template is never run: the agent copies it into your project, replacing the `{
 | Template | File created in the project | By which skill | When |
 | --- | --- | --- | --- |
 | `CLAUDE.tpl.md` | `CLAUDE.md` | `init-project` | Once |
+| `LEARNED-RULES.tpl.md` | `LEARNED-RULES.md` | `init-project` | Once |
 | `AGENTS.tpl.md` | `AGENTS.md` | `init-project` | Once |
 | `ROADMAP.tpl.md` | `ROADMAP.md` | `init-project` | Once |
 | `BACKLOG.tpl.md` | `BACKLOG.md` | `init-project` | Once |
@@ -158,7 +160,7 @@ A template is never run: the agent copies it into your project, replacing the `{
 ```mermaid
 flowchart TD
     A["Session diagnosis"] --> B{"Rule or skill?"}
-    B -->|rule| R["Short rule<br/>added to CLAUDE.md after approval"]
+    B -->|rule| R["Short rule<br/>added to LEARNED-RULES.md after approval"]
     B -->|skill| C{"Scope?"}
     C -->|"project (default)"| P["Proposal:<br/>text + full path"]
     C -->|global| G["Only on request<br/>nothing project-specific"]
@@ -173,11 +175,11 @@ flowchart TD
     K --> S["Automatic monitoring<br/>SessionStart + pre-commit"]
 ```
 
-1. **Diagnosis**: the agent reviews the session and chooses the medium. A short rule goes into `CLAUDE.md`, a detailed procedure becomes a skill.
+1. **Diagnosis**: the agent reviews the session and chooses the medium. A short rule goes into `LEARNED-RULES.md`, a detailed procedure becomes a skill.
 2. **Name and scope**: the name must be free (project, personal skills, kit, workflow). Project scope by default. Global only if you ask for it and it cites nothing specific to the project; otherwise, the agent shows you what it found.
 3. **Writing**: in the project language, following `SKILL.tpl.md`, with Claude / Codex parity and calls between backticks.
 4. **Proposal**: exact text and full path, then your approval.
 5. **Creation and check**: writing, Codex link, then `check-skill.sh validate`. A FAIL is fixed and checked again after your approval.
-6. **Commit**: in the project (the skill ships with the current PR) or in the kit repository for a global one (`git -C <kit> …`), followed by a push if the kit has a remote.
+6. **Commit**: in the project, on its own `chore/agents-<name>` branch and PR, or in the kit repository for a global one (`git -C <kit> …`), followed by a push if the kit has a remote.
 
 After that, the skill is monitored with nothing to do: the session-start hook re-checks modified skills, and the `pre-commit` blocks a commit if one of them fails.

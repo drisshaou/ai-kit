@@ -53,7 +53,8 @@ Quatre idées à retenir :
 | Agent | Programme d'IA qui travaille dans ton projet : lit, écrit des fichiers, lance des commandes. Ici : Claude Code et Codex. |
 | Claude Code | L'agent d'Anthropic, en terminal (`claude`) ou dans l'extension VS Code. |
 | Codex | L'agent d'OpenAI, en terminal (`codex`), extension ou application. |
-| `CLAUDE.md` | Règles sur la façon de travailler de l'agent, à la racine (aucun fait du projet). Claude le lit au début de chaque session. Budget : 150 lignes. |
+| `CLAUDE.md` | Règles sur la façon de travailler de l'agent, à la racine (aucun fait du projet). Claude le lit au début de chaque session. Budget : 150 lignes, avec `LEARNED-RULES.md`. |
+| `LEARNED-RULES.md` | Règles apprises avec `learn-skill`, à la racine. Chargé par `CLAUDE.md` (`@LEARNED-RULES.md`) et lu par Codex via `AGENTS.md` ; modifié seulement par une PR relue, comme `CLAUDE.md`. |
 | `docs/DEVELOPMENT.md` | Faits du projet utiles à l'agent : stack, conteneurs, dossiers, commandes dev/format/lint/type-check/build. |
 | `AGENTS.md` | Fichier lu par Codex : renvoie vers `CLAUDE.md`, interdit la lecture de `.env` et demande de signaler toute commande refusée. |
 | Session | Une conversation avec un agent, de son lancement à sa fermeture ou à `/clear`. |
@@ -123,7 +124,7 @@ Quatre idées à retenir :
 | Critère d'acceptation | Condition vérifiable qui dit qu'un ticket est réussi (CA1, CA2…). |
 | Definition of Done | Liste de ce qui doit être vrai pour dire « fini ». |
 | ADR | Note qui garde une décision d'architecture et pourquoi elle a été prise. |
-| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (2 occurrences, `learn-skill` proposée), `done/` (records clos avec leur résultat : skill, règle de `CLAUDE.md` ou abandon ; lu seulement si besoin). |
+| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (3 occurrences, `learn-skill` proposée), `done/` (records clos avec leur résultat : skill, règle de `LEARNED-RULES.md` ou abandon ; lu seulement si besoin). Un record dont la PR est ouverte reste dans `ready/`, marqué en attente, et se clôt tout seul une fois la PR fusionnée. Écrits seulement par `record.sh`, qui les pousse directement sur `main`. |
 | Checklist Pass/Fail | Bilan de fin de travail. Chaque Pass vérifiable donne sa preuve (commande + résultat, branche, fichiers). |
 | « Reports : … » | Ligne du compte rendu qui liste ce qui est remis à plus tard (ou « aucun nouveau » / « none », selon la langue des réponses). |
 | Conventional Commits | Format des messages de commit : `type(scope): résumé` (ex. `feat(auth): add login`). |
@@ -136,6 +137,7 @@ Un template n'est jamais lancé : l'agent le recopie dans ton projet en remplaç
 | Template | Fichier créé dans le projet | Par quelle skill | Quand |
 | --- | --- | --- | --- |
 | `CLAUDE.tpl.md` | `CLAUDE.md` | `init-project` | Une fois |
+| `LEARNED-RULES.tpl.md` | `LEARNED-RULES.md` | `init-project` | Une fois |
 | `AGENTS.tpl.md` | `AGENTS.md` | `init-project` | Une fois |
 | `ROADMAP.tpl.md` | `ROADMAP.md` | `init-project` | Une fois |
 | `BACKLOG.tpl.md` | `BACKLOG.md` | `init-project` | Une fois |
@@ -158,7 +160,7 @@ Un template n'est jamais lancé : l'agent le recopie dans ton projet en remplaç
 ```mermaid
 flowchart TD
     A["Diagnostic de la session"] --> B{"Règle ou skill ?"}
-    B -->|règle| R["Règle courte<br/>ajoutée à CLAUDE.md après accord"]
+    B -->|règle| R["Règle courte<br/>ajoutée à LEARNED-RULES.md après accord"]
     B -->|skill| C{"Portée ?"}
     C -->|"projet (défaut)"| P["Proposition :<br/>texte + chemin complet"]
     C -->|globale| G["Seulement sur demande<br/>rien de propre au projet"]
@@ -173,11 +175,11 @@ flowchart TD
     K --> S["Surveillance automatique<br/>SessionStart + pre-commit"]
 ```
 
-1. **Diagnostic** : l'agent relit la session et choisit le support. Une règle courte va dans `CLAUDE.md`, une procédure détaillée devient une skill.
+1. **Diagnostic** : l'agent relit la session et choisit le support. Une règle courte va dans `LEARNED-RULES.md`, une procédure détaillée devient une skill.
 2. **Nom et portée** : le nom doit être libre (projet, skills perso, kit, workflow). Portée projet par défaut. Globale seulement si tu la demandes et si elle ne cite rien de propre au projet ; sinon, l'agent te montre ce qu'il a trouvé.
 3. **Rédaction** : dans la langue du projet, selon `SKILL.tpl.md`, avec la parité Claude / Codex et les appels entre backticks.
 4. **Proposition** : texte exact et chemin complet, puis ton accord.
 5. **Création et vérification** : écriture, lien Codex, puis `check-skill.sh validate`. Un FAIL est corrigé et revérifié après ton accord.
-6. **Commit** : dans le projet (la skill part avec la PR en cours) ou dans le dépôt du kit pour une globale (`git -C <kit> …`), suivi d'un push si le kit a un remote.
+6. **Commit** : dans le projet, sur sa propre branche `chore/agents-<nom>` et sa propre PR, ou dans le dépôt du kit pour une globale (`git -C <kit> …`), suivi d'un push si le kit a un remote.
 
 Ensuite, la skill est surveillée sans rien à faire : le hook de début de session revérifie les skills modifiées, et le `pre-commit` bloque un commit si l'une est en FAIL.

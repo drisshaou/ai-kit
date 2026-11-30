@@ -1,6 +1,6 @@
 # AGENTS.md — {{PROJECT_NAME}}
 
-Les règles du projet sont dans `CLAUDE.md` : lis-le au début de chaque session et suis-le, ainsi que les fichiers qu'il cite.
+Les règles du projet sont dans `CLAUDE.md` et `LEARNED-RULES.md` : lis-les au début de chaque session et suis-les, ainsi que les fichiers qu'ils citent.
 
 ## Sécurité (Codex)
 - Ne lis ni ne modifie jamais `.env`, `.env.*` (sauf `.env.example`) ni aucun fichier de secrets : aucune règle ne bloque ta lecture de fichiers, cette interdiction repose sur toi.

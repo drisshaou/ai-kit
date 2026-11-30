@@ -4,14 +4,15 @@
 # Usage:
 #   check-skill.sh check    <skills-dir> [--changed] [--agents <agents-skills-dir>]
 #   check-skill.sh validate <skills-dir> <skill-name> [--agents <agents-skills-dir>]
-#   check-skill.sh budget   <file> <max-lines>
+#   check-skill.sh budget   <file> <max-lines> [<other-file>...]
 #
 # check     Checks every skill of <skills-dir> (a folder holding <name>/SKILL.md).
 #           --changed: only skills that are new or modified since their last validation;
 #                      prints nothing when there is nothing to check.
 # validate  Checks one skill and, if it passes, records its fingerprint in <skills-dir>/.validated.
 # --agents  Also checks that <agents-skills-dir>/<name> is a working link for Codex.
-# budget    Prints a warning if <file> has more than <max-lines> lines; prints nothing otherwise.
+# budget    Prints a warning if <file> (plus the other files, counted together) has more than
+#           <max-lines> lines; prints nothing otherwise. Missing files count 0.
 #           Never fails (exit 0): a warning, not a block.
 #
 # Checks: frontmatter (name, description, name = folder), Claude/Codex parity, Codex link,
@@ -41,8 +42,16 @@ budget_warn() {
 }
 
 if [ "${1:-}" = "budget" ]; then
-  [ $# -eq 3 ] || usage
-  budget_warn "$2" "$3"
+  [ $# -ge 3 ] || usage
+  if [ $# -eq 3 ]; then budget_warn "$2" "$3"; exit 0; fi
+  first="$2" max="$3"; shift 3
+  total=0; names=""
+  for f in "$first" "$@"; do
+    [ -f "$f" ] || continue
+    total=$((total + $(wc -l < "$f" | tr -d ' ')))
+    names="${names:+$names + }$f"
+  done
+  [ "$total" -gt "$max" ] && echo "WARN budget: $names have $total lines together (max $max)"
   exit 0
 fi
 

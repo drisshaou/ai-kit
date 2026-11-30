@@ -5,6 +5,7 @@
       "Bash(git diff *)",
       "Bash(git log *)",
       "Bash(git branch *)",
+      "Bash(.claude/skills/learn-skill/scripts/record.sh *)",
       "Bash({{CMD_TEST}} *)",
       "Bash({{CMD_FORMAT}} *)",
       "Bash({{CMD_LINT}} *)",
@@ -41,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "c=\"$CLAUDE_PROJECT_DIR/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$CLAUDE_PROJECT_DIR/.claude/skills\" --changed --agents \"$CLAUDE_PROJECT_DIR/.agents/skills\" 2>/dev/null; \"$c\" budget \"$CLAUDE_PROJECT_DIR/CLAUDE.md\" 150 2>/dev/null; r=\"$CLAUDE_PROJECT_DIR/docs/skill-backlog/ready\"; l=$(ls \"$r\" 2>/dev/null | grep \"\\.md$\" | sed \"s/\\.md$//\" | paste -sd, -); [ -n \"$l\" ] && echo \"ai-kit: skill records ready: $l -> suggest /learn-skill at the end of the task\"; true"
+            "command": "c=\"$CLAUDE_PROJECT_DIR/.claude/skills/learn-skill/scripts/check-skill.sh\"; [ -x \"$c\" ] || exit 0; \"$c\" check \"$CLAUDE_PROJECT_DIR/.claude/skills\" --changed --agents \"$CLAUDE_PROJECT_DIR/.agents/skills\" 2>/dev/null; \"$c\" budget \"$CLAUDE_PROJECT_DIR/CLAUDE.md\" 150 \"$CLAUDE_PROJECT_DIR/LEARNED-RULES.md\" 2>/dev/null; rec=\".claude/skills/learn-skill/scripts/record.sh\"; l=$(cd \"$CLAUDE_PROJECT_DIR\" && [ -x \"$rec\" ] && \"$rec\" list ready --fetch 2>/dev/null); [ -n \"$l\" ] && echo \"ai-kit: skill records ready: $l -> suggest /learn-skill at the end of the task\"; true"
           }
         ]
       }
