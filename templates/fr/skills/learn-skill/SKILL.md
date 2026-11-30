@@ -6,12 +6,12 @@ disable-model-invocation: true
 
 # learn-skill
 
-Analyse la session en cours (l'erreur, la correction ou la procédure complexe rencontrée). Sujet : celui donné par l'utilisateur après le nom de la skill ; s'il n'y en a pas, déduis-le de la session et fais-le-moi confirmer. Si `R list ready` renvoie des records, pars de celui que je nomme (ou propose-les-moi) : lis-le avec `cat "$(R path <id>)"` (la copie de `docs/skill-backlog/` peut être en retard sur main) ; son déclencheur, son problème et la skill attendue sont ton point de départ.
-
 Dans cette skill, `CHECK` désigne le script de vérification copié dans le projet :
 `.claude/skills/learn-skill/scripts/check-skill.sh` (à lancer depuis la racine du dépôt).
 `R` désigne `.claude/skills/learn-skill/scripts/main-write.sh` : il lit et clôt les records directement sur main.
 `KIT` désigne le dossier du kit, seulement si le kit est installé : `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. Si `KIT` est vide, ignore tous les chemins du kit : aucune skill globale n'est possible.
+
+Analyse la session en cours (l'erreur, la correction ou la procédure complexe rencontrée). Sujet : celui donné par l'utilisateur après le nom de la skill ; s'il n'y en a pas, déduis-le de la session et fais-le-moi confirmer. Si `R list ready` renvoie des records, pars de celui que je nomme (ou propose-les-moi) : lis-le avec `cat "$(R path <id>)"` (la copie de `docs/skill-backlog/` peut être en retard sur main) ; son déclencheur, son problème et la skill attendue sont ton point de départ.
 
 ## Étape 1 : Diagnostic & choix du support
 - **Règle dans `LEARNED-RULES.md`** : règle courte (1-2 lignes) permanente sur tout le projet, sous un titre `## NNN — <slug>` (numéro du record dont tu pars) ou `## <slug>` sans record. `CLAUDE.md` le charge, et Codex le lit via `AGENTS.md`.

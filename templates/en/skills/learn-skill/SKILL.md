@@ -6,12 +6,12 @@ disable-model-invocation: true
 
 # learn-skill
 
-Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it. If `R list ready` returns records, start from the one I name (or propose them to me): read it with `cat "$(R path <id>)"` (the copy in `docs/skill-backlog/` may be behind main); its trigger, problem and expected skill are your starting point.
-
 In this skill, `CHECK` means the verification script copied into the project:
 `.claude/skills/learn-skill/scripts/check-skill.sh` (run from the repository root).
 `R` means `.claude/skills/learn-skill/scripts/main-write.sh`: it reads and closes records directly on main.
 `KIT` means the kit folder, only if the kit is installed: `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. If `KIT` is empty, skip every kit path: no global skill is possible.
+
+Analyze the current session (the mistake, the fix or the complex procedure encountered). Topic: the one given by the user after the skill name; if there is none, infer it from the session and have me confirm it. If `R list ready` returns records, start from the one I name (or propose them to me): read it with `cat "$(R path <id>)"` (the copy in `docs/skill-backlog/` may be behind main); its trigger, problem and expected skill are your starting point.
 
 ## Step 1: Diagnosis & choice of medium
 - **Rule in `LEARNED-RULES.md`**: short permanent rule (1-2 lines) for the whole project, under a heading `## NNN — <slug>` (number of the record you started from) or `## <slug>` without a record. `CLAUDE.md` loads it, and Codex reads it through `AGENTS.md`.
