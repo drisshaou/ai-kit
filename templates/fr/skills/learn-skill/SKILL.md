@@ -62,9 +62,9 @@ Après autorisation, pour une skill projet ou une règle, travaille sur une bran
 Donne la sortie du script comme preuve. Si elle contient `FAIL`, corrige uniquement les points signalés, montre-moi la correction et attends mon accord avant de relancer.
 
 **Suivi du record** (si tu es parti d'un record), avec `R`, qui pousse sur main ; ne modifie ni ne commite jamais le record à la main :
-- skill projet ou règle, une fois la PR ouverte : `R pending <id> skill|rule <nom> <numéro de PR>`. Le record reste dans `ready/` et se clôt tout seul une fois la PR fusionnée. Si la PR est refusée, il y reste : je choisis de relancer `learn-skill` ou de l'abandonner ;
-- skill globale, une fois commitée dans le kit : `R close <id> "skill globale <nom>"` ;
-- abandon (je refuse la proposition à l'étape 4 ou une PR refusée : doublon, inutile, bug déjà corrigé) : `R close <id> "abandonnée (<raison>)"`.
+- skill projet ou règle, une fois la PR ouverte : `R pending <id> skill|rule <nom> <numéro de PR>`. Le record reste dans `ready/` et passe tout seul dans `accepted/` une fois la PR fusionnée. Si la PR est refusée, il y reste : je choisis de relancer `learn-skill` ou de l'abandonner ;
+- skill globale, une fois commitée dans le kit : `R close <id> accepted "skill globale <nom>"` ;
+- abandon (je refuse la proposition à l'étape 4 ou une PR refusée : doublon, inutile, bug déjà corrigé) : `R close <id> rejected "abandonnée (<raison>)"`.
 
 ## Étape 6 : Commit (et push pour une skill globale)
 Une fois la sortie en `PASS`, propose le commit et attends mon accord (un accord pour « commit puis push » vaut pour les deux) :

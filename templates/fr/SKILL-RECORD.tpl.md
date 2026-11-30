@@ -6,4 +6,4 @@
 - **Problème :** {{WHAT_GOES_WRONG}}
 - **Skill attendue :** {{WHAT_IT_SHOULD_DO}}
 - **Exemple (facultatif) :** > « {{QUOTE}} »
-- **Résultat :** — *(rempli par record.sh : `pending: …` jusqu'à la fusion de la PR, puis `skill <nom> (PR #n)` | `règle dans LEARNED-RULES.md (PR #n)` | `abandonnée (<raison>)`)*
+- **Résultat :** — *(rempli par record.sh : `pending: …` jusqu'à la fusion de la PR, puis `skill <nom> (PR #n)` | `règle dans LEARNED-RULES.md (PR #n)` | `abandonnée (<raison>)` dans `rejected/`)*

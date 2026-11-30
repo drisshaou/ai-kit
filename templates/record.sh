@@ -4,11 +4,13 @@
 # never carry records, so they never conflict or go stale.
 #
 # Usage (from anywhere in the repository):
-#   record.sh list [ready|to-evaluate|done|active] [--fetch]   ids, comma-separated (active = to-evaluate + ready)
+#   record.sh list [ready|to-evaluate|accepted|rejected|active|all] [--fetch]
+#                                                       ids, comma-separated (active = to-evaluate + ready;
+#                                                       all = one line per folder)
 #   record.sh new <slug> <type> <trigger> <problem> <expected> [example]
 #   record.sh hit <id>                                  one more occurrence (moves to ready/ at the threshold)
 #   record.sh pending <id> skill|rule <name> <pr>       PR opened: notes it, the record stays in ready/
-#   record.sh close <id> <result>                       fills "Result" and moves to done/
+#   record.sh close <id> accepted|rejected <result>     fills "Result" and moves to accepted/ or rejected/
 # A pending record is closed by itself once its skill (.claude/skills/<name>/SKILL.md) or its
 # rule ("## NNN — " heading in LEARNED-RULES.md) is on the main branch (checked by "list").
 #   record.sh path <id>                                 path of the record in the hidden worktree
@@ -19,7 +21,7 @@ set -uo pipefail
 
 THRESHOLD=3
 SUB="docs/skill-backlog"
-FOLDERS="to-evaluate ready done"
+FOLDERS="to-evaluate ready accepted rejected"
 
 die() { echo "ai-kit record: $*" >&2; exit 1; }
 
@@ -150,7 +152,7 @@ renumber() {
 find_record() {
   local id="$1" f found=""
   case "$id" in *[!a-z0-9-]*|"") die "bad id: $id" ;; esac
-  for d in to-evaluate ready done; do
+  for d in $FOLDERS; do
     for f in "$WT/$SUB/$d/$id".md "$WT/$SUB/$d/$id"-*.md; do
       [ -f "$f" ] || continue
       [ -n "$found" ] && die "several records match $id"
@@ -208,14 +210,14 @@ result_of() {
   awk '/^- \*\*(Result|Résultat)/ { i = index($0, ":** "); if (i) print substr($0, i + 4); exit }' "$1"
 }
 
-# close_record <file> <result>: fills Result, moves to done/, commits (no push).
+# close_record <file> accepted|rejected <result>: fills Result, moves the record, commits (no push).
 close_record() {
-  local f="$1" id
+  local f="$1" to="$2" id
   id="$(basename "$f" .md)"
-  set_result "$f" "$2"
-  mkdir -p "$WT/$SUB/done"
-  wt mv "${f#"$WT/"}" "$SUB/done/$id.md" 2>/dev/null || mv "$f" "$WT/$SUB/done/$id.md" || die "cannot move $id to done/"
-  commit "chore(agents): close friction $id ($2)"
+  set_result "$f" "$3"
+  mkdir -p "$WT/$SUB/$to"
+  wt mv "${f#"$WT/"}" "$SUB/$to/$id.md" 2>/dev/null || mv "$f" "$WT/$SUB/$to/$id.md" || die "cannot move $id to $to/"
+  commit "chore(agents): friction $id $to ($3)"
 }
 
 # Closes the pending records whose skill or rule has reached the main branch.
@@ -230,13 +232,13 @@ close_merged() {
     id="$(basename "$f" .md)"; num="${id%%-*}"
     if [ "$kind" = skill ]; then
       git -C "$root" cat-file -e "$base:.claude/skills/$name/SKILL.md" 2>/dev/null || continue
-      close_record "$f" "skill $name (PR $pr)"
+      close_record "$f" accepted "skill $name (PR $pr)"
     elif [ "$kind" = rule ]; then
       git -C "$root" show "$base:LEARNED-RULES.md" 2>/dev/null | grep -q "^## $num " || continue
-      if [ "$(lang)" = fr ]; then close_record "$f" "règle dans LEARNED-RULES.md (PR $pr)"
-      else close_record "$f" "rule in LEARNED-RULES.md (PR $pr)"; fi
+      if [ "$(lang)" = fr ]; then close_record "$f" accepted "règle dans LEARNED-RULES.md (PR $pr)"
+      else close_record "$f" accepted "rule in LEARNED-RULES.md (PR $pr)"; fi
     else continue; fi
-    echo "ai-kit record: $id closed, its PR $pr is merged" >&2
+    echo "ai-kit record: $id accepted, its PR $pr is merged" >&2
     changed=1
   done
   [ "$changed" = 1 ] && publish >/dev/null
@@ -248,13 +250,19 @@ case "$cmd" in
   list)
     folder=ready; do_fetch=0
     for a in "$@"; do
-      case "$a" in --fetch) do_fetch=1 ;; ready|to-evaluate|done|active) folder="$a" ;; *) die "list: unknown argument $a" ;; esac
+      case "$a" in --fetch) do_fetch=1 ;; ready|to-evaluate|accepted|rejected|active|all) folder="$a" ;; *) die "list: unknown argument $a" ;; esac
     done
     lock
     [ "$do_fetch" = 1 ] && fetch 5
     setup; refresh
     [ "$do_fetch" = 1 ] && publish >/dev/null 2>&1
     close_merged 2>/dev/null
+    if [ "$folder" = all ]; then
+      for d in $FOLDERS; do
+        echo "$d: $(ls "$WT/$SUB/$d" 2>/dev/null | grep '\.md$' | sed 's/\.md$//' | paste -sd, - | sed 's/,/, /g')"
+      done
+      exit 0
+    fi
     [ "$folder" = active ] && folder="to-evaluate ready"
     for d in $folder; do
       for f in "$WT/$SUB/$d"/*.md; do
@@ -304,7 +312,10 @@ case "$cmd" in
     lock; fetch 30; setup; refresh
     f="$(find_record "$1")" || exit 1
     id="$(basename "$f" .md)"
-    case "$f" in */done/*) die "$id is closed (done/): create a new record instead" ;; esac
+    case "$f" in
+      */accepted/*) die "$id is accepted: its skill or rule did not prevent this friction; tell the user instead of logging it" ;;
+      */rejected/*) die "$id was rejected: do not log it again" ;;
+    esac
     tmp="$f.tmp"
     DAY="$(today)" awk '
       /^- \*\*Occurrences/ && !done {
@@ -351,17 +362,18 @@ case "$cmd" in
     echo "ai-kit record: $id waits for PR $pr; closed by itself once merged"; exit "$rc"
     ;;
   close)
-    [ $# -eq 2 ] || die "usage: close <id> <result>"
+    [ $# -eq 3 ] || die "usage: close <id> accepted|rejected <result>"
+    case "$2" in accepted|rejected) ;; *) die "close: accepted or rejected" ;; esac
     lock; fetch 30; setup; refresh
     f="$(find_record "$1")" || exit 1
     id="$(basename "$f" .md)"
-    case "$f" in */done/*) die "$id is already closed" ;; esac
-    close_record "$f" "$2"
+    case "$f" in */accepted/*|*/rejected/*) die "$id is already closed" ;; esac
+    close_record "$f" "$2" "$3"
     publish; rc=$?
-    echo "ai-kit record: $id closed ($2)"; exit "$rc"
+    echo "ai-kit record: $id $2 ($3)"; exit "$rc"
     ;;
   *)
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
     [ -z "$cmd" ] || [ "$cmd" = help ] || [ "$cmd" = -h ] || exit 1
     ;;
 esac
