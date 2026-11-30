@@ -11,7 +11,7 @@ You are my co-developer and software architect. Your mission is to lay clean fou
 ## Phase 0: Languages
 Ask first, in both languages, two questions:
 1. "Langue du projet / Project language: **fr** or **en**?" → `<lang>`: every project file is written in this language.
-2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session. Skip this question if `~/.claude/CLAUDE.md` already contains a `Reply in …` line: use it.
+2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session. Skip this question if `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` already contains a `Reply in …` line: use it. If both contain one with different languages, ask the question.
 
 The reply language is personal: in `CLAUDE.md`, `{{REPLY_LANGUAGE}}` is only the default for people who set none; fill it with the name of `<reply>` written in `<lang>` (fr project: « français » / « anglais »; en project: "French" / "English"). The project language is fixed once and never changes.
 - All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `pre-commit-check.sh`, `check-skill.sh`, `main-write.sh`) are in `~/.claude/templates/`.
