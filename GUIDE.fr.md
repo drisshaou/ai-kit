@@ -149,6 +149,7 @@ Un template n'est jamais lancé : l'agent le recopie dans ton projet en remplaç
 | `codex-hooks.tpl.json` | `.codex/hooks.json` | `init-project` | Une fois |
 | `codex-rules.tpl.rules` | `.codex/rules/default.rules` | `init-project` | Une fois |
 | `pre-commit.tpl.sh` | `.githooks/pre-commit` | `init-project` | Une fois, si aucun hook Git n'existait |
+| `pre-commit-check.sh` | `.claude/skills/learn-skill/scripts/pre-commit-check.sh` | `init-project` | Une fois ; appelé par `.githooks/pre-commit` ou par l'outil de hooks existant |
 | `skills/*` (de la langue choisie) | `.claude/skills/*` + liens `.agents/skills/*` | `init-project` | Une fois |
 | `check-skill.sh` | `.claude/skills/learn-skill/scripts/check-skill.sh` | `init-project` | Une fois |
 | `SPEC.tpl.md` | `docs/specs/NN-<slug>.md` | `write-feature-spec` | Pour chaque fonctionnalité |
