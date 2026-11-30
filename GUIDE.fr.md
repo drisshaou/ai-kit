@@ -132,7 +132,7 @@ Quatre idées à retenir :
 
 ## 3. Comment les templates sont utilisés
 
-Un template n'est jamais lancé : l'agent le recopie dans ton projet en remplaçant les `{{placeholders}}`, quand une skill le lui demande. Les templates `.md` et les skills viennent du dossier de la langue du projet (`templates/fr/` ou `templates/en/`) ; les fichiers techniques sont communs. Si le fichier existe déjà, il propose les modifications au lieu d'écraser. Modifier un template ne change que les prochains fichiers créés.
+Un template n'est jamais lancé : l'agent le recopie dans ton projet en remplaçant les `{{placeholders}}`, quand une skill le lui demande. Les templates `.md` et les skills viennent du dossier de la langue du projet (`templates/fr/` ou `templates/en/`) ; les fichiers techniques sont communs. Si le fichier existe déjà, il propose les modifications au lieu d'écraser. Modifier un template ne change que les prochains fichiers créés. Les templates utilisés après l'installation (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) sont copiés dans `.claude/templates/` du projet : les skills les y lisent, et un coéquipier sans le kit obtient les mêmes formats.
 
 | Template | Fichier créé dans le projet | Par quelle skill | Quand |
 | --- | --- | --- | --- |

@@ -11,7 +11,7 @@ Analyse la session en cours (l'erreur, la correction ou la procédure complexe r
 Dans cette skill, `CHECK` désigne le script de vérification copié dans le projet :
 `.claude/skills/learn-skill/scripts/check-skill.sh` (à lancer depuis la racine du dépôt).
 `R` désigne `.claude/skills/learn-skill/scripts/record.sh` : il lit et clôt les records directement sur main.
-`KIT` désigne le dossier du kit : `KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`.
+`KIT` désigne le dossier du kit, seulement si le kit est installé : `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. Si `KIT` est vide, ignore tous les chemins du kit : aucune skill globale n'est possible.
 
 ## Étape 1 : Diagnostic & choix du support
 - **Règle dans `LEARNED-RULES.md`** : règle courte (1-2 lignes) permanente sur tout le projet, sous un titre `## NNN — <slug>` (numéro du record dont tu pars) ou `## <slug>` sans record. `CLAUDE.md` le charge, et Codex le lit via `AGENTS.md`.
@@ -21,12 +21,12 @@ Dans cette skill, `CHECK` désigne le script de vérification copié dans le pro
 - **Projet (par défaut)** : `.claude/skills/<nom>/SKILL.md` à la racine du dépôt, avec le lien Codex `.agents/skills/<nom>`.
 - **Globale (seulement si je la demande explicitement)** : `$KIT/skills/<nom>/SKILL.md` (dans le kit), avec un lien dans `~/.claude/skills/<nom>` et un dans `~/.agents/skills/<nom>`.
 
-**Nom libre (obligatoire, quelle que soit la portée)** : `ls -d .claude/skills/<nom> ~/.claude/skills/<nom> ~/.agents/skills/<nom> "$KIT/skills/<nom>" ~/.claude/templates/*/skills/<nom> 2>/dev/null` ne doit rien afficher. Sinon, le nom est déjà pris (skill du projet, skill perso, skill du kit ou du workflow) : propose-m'en un autre.
+**Nom libre (obligatoire, quelle que soit la portée)** : `ls -d .claude/skills/<nom> ~/.claude/skills/<nom> ~/.agents/skills/<nom> ${KIT:+"$KIT/skills/<nom>"} ~/.claude/templates/en/skills/<nom> ~/.claude/templates/fr/skills/<nom> 2>/dev/null` ne doit rien afficher. Sinon, le nom est déjà pris (skill du projet, skill perso, skill du kit ou du workflow) : propose-m'en un autre.
 
 **Avant une skill globale**, vérifie qu'elle ne cite rien de propre au projet : langage, framework, outil, dépendance, chemin, commande ou nom de fichier du projet. Si c'est le cas, **ne la mets pas en globale** : liste-moi les éléments trouvés et propose la portée projet. Elle ne passe en globale que si je confirme après avoir vu cette liste.
 
 ## Étape 3 : Rédaction avec parité Claude Code / Codex
-Rédige la skill en français (langue du projet), en suivant `~/.claude/templates/fr/SKILL.tpl.md`. Le `name` doit être identique au nom du dossier. Style d'écriture : phrases courtes et complètes, sans remplissage ; frontmatter, commandes, chemins et blocs de code gardés tels quels (même style pour une règle de `LEARNED-RULES.md`).
+Rédige la skill en français (langue du projet), en suivant `.claude/templates/SKILL.tpl.md`. Le `name` doit être identique au nom du dossier. Style d'écriture : phrases courtes et complètes, sans remplissage ; frontmatter, commandes, chemins et blocs de code gardés tels quels (même style pour une règle de `LEARNED-RULES.md`).
 
 Toute mention propre à l'un des deux agents doit donner l'équivalent de l'autre :
 
