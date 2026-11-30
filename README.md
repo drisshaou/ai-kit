@@ -87,6 +87,7 @@ ai-kit/
 | `/learn-skill` | `$learn-skill` | Turns a repeated procedure into a new skill | in an initialized project |
 | `/show-tickets` | `$show-tickets` | Shows who has claimed which ticket, from the up-to-date main (`--own`: yours only) | in an initialized project |
 | `/release-ticket` | `$release-ticket` | Releases a ticket you claimed (its branch is left untouched) | in an initialized project |
+| `/update-skills` | `$update-skills` | Brings the skills and `LEARNED-RULES.md` merged on main into your branch, without the rest of main | in an initialized project |
 
 Names follow the **verb + object** rule and read in order: a feature gets a spec, the spec gets tickets, each ticket is implemented, then its PR is prepared.
 
@@ -102,7 +103,7 @@ The agent first asks for the **project language** (`fr` / `en`): every project f
 - `CLAUDE.md` (rules about how the agent works only, < 150 lines) and `LEARNED-RULES.md` (rules learned later with `learn-skill`, loaded by `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, containers, folders, dev/format/lint/type-check/build commands) and `AGENTS.md` (for Codex: pointer to `CLAUDE.md`, ban on reading `.env` and duty to report a refused command)
 - `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`
 - `docs/TESTING.md` (tool, location, naming, test commands, evidence format). Its status is "Existing", "Set up on …" or "Not installed": in the last case, `implement-ticket` stops and first proposes the ticket that sets up the tool.
-- **The 7 workflow skills** in `.claude/skills/` (in the chosen language), their Codex links in `.agents/skills/`, the `check-skill.sh`, `main-write.sh` and `pre-commit-check.sh` scripts, and the templates they use later (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) in `.claude/templates/`, so a clone works without the kit; they are validated right after the copy
+- **The 8 workflow skills** in `.claude/skills/` (in the chosen language), their Codex links in `.agents/skills/`, the `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh` and `sync-agents.sh` scripts, and the templates they use later (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) in `.claude/templates/`, so a clone works without the kit; they are validated right after the copy
 - `.claude/settings.json` and `.codex/hooks.json` (skill-check hooks; permissions on the Claude side)
 - `.codex/rules/default.rules` (forbidden commands on the Codex side)
 - `.githooks/pre-commit` if no Git hook existed; otherwise, after your approval, one line calling `pre-commit-check.sh` in the existing hook (Husky, lefthook, pre-commit…)
@@ -165,6 +166,6 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # warns if bot
 
 ### Kit tests (`tests/run.sh`)
 
-`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
+`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
 
 **Contributing:** every change to a kit script comes with its tests in `tests/run.sh`.
