@@ -4,6 +4,7 @@
 - **Milestone:** {{MILESTONE}}
 - **Suggested branch:** `{{TYPE}}/{{SLUG}}`
 - **Assignee:** {{ASSIGNEE}}
+- **Issue:** {{ISSUE}}
 
 ## Technical Scope
 - Impacted files / layers: {{FILES_OR_LAYERS}}

@@ -8,14 +8,14 @@ set -uo pipefail
 root="$(git rev-parse --show-toplevel)"
 check="$root/.claude/skills/learn-skill/scripts/check-skill.sh"
 
-# Skill-backlog records live on the main branch only and are written by record.sh
-# (.claude/skills/learn-skill/scripts/record.sh), never in a ticket commit. Merge commits are skipped.
+# Skill-backlog records live on the main branch only and are written by main-write.sh
+# (.claude/skills/learn-skill/scripts/main-write.sh), never in a ticket commit. Merge commits are skipped.
 if [ ! -f "$(git -C "$root" rev-parse --absolute-git-dir)/MERGE_HEAD" ]; then
   staged="$(git -C "$root" diff --cached --name-only -- docs/skill-backlog/ | grep -v '/\.gitkeep$')"
   if [ -n "$staged" ]; then
-    echo "ai-kit: commit blocked, skill-backlog records are managed by record.sh, not committed by hand:" >&2
+    echo "ai-kit: commit blocked, skill-backlog records are managed by main-write.sh, not committed by hand:" >&2
     echo "$staged" | sed 's/^/  /' >&2
-    echo "ai-kit: unstage them (git restore --staged docs/skill-backlog/) and use record.sh." >&2
+    echo "ai-kit: unstage them (git restore --staged docs/skill-backlog/) and use main-write.sh." >&2
     exit 1
   fi
 fi

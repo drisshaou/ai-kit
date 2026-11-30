@@ -10,7 +10,7 @@ Analyze the current session (the mistake, the fix or the complex procedure encou
 
 In this skill, `CHECK` means the verification script copied into the project:
 `.claude/skills/learn-skill/scripts/check-skill.sh` (run from the repository root).
-`R` means `.claude/skills/learn-skill/scripts/record.sh`: it reads and closes records directly on main.
+`R` means `.claude/skills/learn-skill/scripts/main-write.sh`: it reads and closes records directly on main.
 `KIT` means the kit folder, only if the kit is installed: `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. If `KIT` is empty, skip every kit path: no global skill is possible.
 
 ## Step 1: Diagnosis & choice of medium

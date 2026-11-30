@@ -40,7 +40,7 @@ flowchart TD
 
 Four ideas to keep in mind:
 - **The kit is the single source**: you only change things in one place, the kit folder. Claude and Codex see the same global skill (`init-project`) through links.
-- **The project has its own skills, in its language**: `init-project` copies the 5 workflow skills into it, in English or French, along with the check script. The project thus works even on a machine where the kit is not installed.
+- **The project has its own skills, in its language**: `init-project` copies the 6 workflow skills into it, in English or French, along with the check script. The project thus works even on a machine where the kit is not installed.
 - **The project holds the memory**: `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` and `CHANGELOG.md` keep progress on disk. This is what allows `/clear` between two tickets without losing anything.
 - **Guardrails do not depend on the agents**: hooks, `pre-commit` and bans apply even if an agent forgets an instruction.
 
@@ -69,7 +69,7 @@ Four ideas to keep in mind:
 | Skill | Folder holding a `SKILL.md`: a procedure the agent follows when called. |
 | Skill names | Verb + object: the name says what the skill does and to what (`plan-spec-tickets` = plan the tickets of a spec). |
 | Kit global skill | `init-project`, the only one installed for every project. Bilingual: it asks for the language first. |
-| Workflow skills | In order: `write-feature-spec` (feature → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (one ticket → code and commit), `prepare-pr` (branch → PR description); `learn-skill` anytime. Stored in `templates/en/skills/` and `templates/fr/skills/`, copied into each project in its language. |
+| Workflow skills | In order: `write-feature-spec` (feature → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (claims one ticket on `main`, then code and commit), `prepare-pr` (branch → PR description); `learn-skill` and `update-collaborators` (who has which ticket) anytime. Stored in `templates/en/skills/` and `templates/fr/skills/`, copied into each project in its language. |
 | Project language | `en` or `fr`, chosen at the start of `init-project`. It decides the language of every project file, skills included. |
 | Reply language | `en` or `fr`, chosen right after (same by default). Language of the agent's replies and reports, recorded in `CLAUDE.md`. |
 | `SKILL.md` | The skill file: a frontmatter, then the instructions. Budget: 80 lines. |
@@ -124,7 +124,7 @@ Four ideas to keep in mind:
 | Acceptance criterion | Verifiable condition saying a ticket succeeded (AC1, AC2…). |
 | Definition of Done | List of what must be true to call it "done". |
 | ADR | Note recording an architecture decision and why it was made. |
-| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (3 occurrences, `learn-skill` suggested), `accepted/` (closed with a skill or a `LEARNED-RULES.md` rule) and `rejected/` (dropped, with the reason): a rejected friction is not logged again. Written only by `record.sh`, which pushes them straight to `main`. A record whose PR is open stays in `ready/`, marked pending, and moves by itself to `accepted/` once the PR is merged. |
+| Skill backlog | `docs/skill-backlog/`: one numbered record per friction (repeated mistake, procedure redone by hand). The folder is the status: `to-evaluate/` (counted), `ready/` (3 occurrences, `learn-skill` suggested), `accepted/` (closed with a skill or a `LEARNED-RULES.md` rule) and `rejected/` (dropped, with the reason): a rejected friction is not logged again. Written only by `main-write.sh`, which pushes them straight to `main`. A record whose PR is open stays in `ready/`, marked pending, and moves by itself to `accepted/` once the PR is merged. |
 | Pass/Fail checklist | End-of-work review. Each verifiable Pass gives its evidence (command + result, branch, files). |
 | "Reports : …" | Line of the report listing what is postponed (or "none" / « aucun nouveau », depending on the reply language). |
 | Conventional Commits | Commit message format: `type(scope): summary` (e.g. `feat(auth): add login`). |

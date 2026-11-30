@@ -4,6 +4,7 @@
 - **Jalon :** {{MILESTONE}}
 - **Branche suggérée :** `{{TYPE}}/{{SLUG}}`
 - **Assigné à :** {{ASSIGNEE}}
+- **Issue :** {{ISSUE}}
 
 ## Périmètre technique
 - Fichiers / couches impactés : {{FILES_OR_LAYERS}}

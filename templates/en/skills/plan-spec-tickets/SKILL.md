@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Spec to split:** the path or name given by the user after the skill name (e.g. `docs/specs/01-authentication.md` or `01`). If there is none, ask for it first.
 
-Read this spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` and `docs/TESTING.md`. Leave each ticket's Assignee empty (`-`): `implement-ticket` fills it.
+Read this spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` and `docs/TESTING.md`. Leave each ticket's Assignee and Issue lines empty (`-`): `implement-ticket` claims the ticket.
 
 Split the spec into atomic tickets (1 ticket = 1 PR = 1 session) following `.claude/templates/TICKET.tpl.md`.
 
@@ -16,4 +16,4 @@ Split the spec into atomic tickets (1 ticket = 1 PR = 1 session) following `.cla
 - **Ticket order:** split and order the tickets so that each one, once merged, leaves `main` working (build and tests pass). If a ticket cannot do so on its own, flag it in the table.
 - **Tests to Write:** for each ticket, fill this section with at least one test per acceptance criterion, following the location and naming of `docs/TESTING.md`.
 
-First present the split as a table (file, title, criteria, tests). Once validated, ask me whether to save the tickets in `docs/tickets/` or create them as GitHub Issues (`gh issue create`).
+First present the split as a table (file, title, criteria, tests). Once validated, save the tickets in `docs/tickets/`: the files are the reference. Then ask me whether to also create a linked GitHub Issue per ticket (`gh issue create`, only if `gh` works); if yes, write each Issue number in its ticket's Issue line. The tickets must reach main (commit and PR) before `implement-ticket`: claims are written on main.

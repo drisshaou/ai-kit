@@ -40,7 +40,7 @@ flowchart TD
 
 Quatre idées à retenir :
 - **Le kit est la seule source** : on ne modifie qu'à un endroit, le dossier du kit. Claude et Codex voient la même skill globale (`init-project`) grâce aux liens.
-- **Le projet a ses propres skills, dans sa langue** : `init-project` y copie les 5 skills du workflow en français ou en anglais, avec le script de vérification. Le projet fonctionne ainsi même sur une machine où le kit n'est pas installé.
+- **Le projet a ses propres skills, dans sa langue** : `init-project` y copie les 6 skills du workflow en français ou en anglais, avec le script de vérification. Le projet fonctionne ainsi même sur une machine où le kit n'est pas installé.
 - **Le projet porte la mémoire** : `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` et `CHANGELOG.md` gardent l'avancement sur le disque. C'est ce qui permet le `/clear` entre deux tickets sans rien perdre.
 - **Les garde-fous ne dépendent pas des agents** : hooks, `pre-commit` et interdictions s'appliquent même si un agent oublie une consigne.
 
@@ -69,7 +69,7 @@ Quatre idées à retenir :
 | Skill | Dossier contenant un `SKILL.md` : une procédure que l'agent suit quand on l'appelle. |
 | Noms des skills | Verbe + objet : le nom dit ce que fait la skill et sur quoi (`plan-spec-tickets` = planifier les tickets d'une spec). |
 | Skill globale du kit | `init-project`, la seule installée pour tous les projets. Bilingue : elle demande la langue avant tout. |
-| Skills du workflow | Dans l'ordre : `write-feature-spec` (fonctionnalité → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (un ticket → code et commit), `prepare-pr` (branche → description de PR) ; `learn-skill` à tout moment. Rangées dans `templates/fr/skills/` et `templates/en/skills/`, copiées dans chaque projet dans sa langue. |
+| Skills du workflow | Dans l'ordre : `write-feature-spec` (fonctionnalité → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (prend un ticket sur `main`, puis code et commit), `prepare-pr` (branche → description de PR) ; `learn-skill` et `update-collaborators` (qui a quel ticket) à tout moment. Rangées dans `templates/fr/skills/` et `templates/en/skills/`, copiées dans chaque projet dans sa langue. |
 | Langue du projet | `fr` ou `en`, choisie au début de `init-project`. Elle décide de la langue de tous les fichiers du projet, skills comprises. |
 | Langue des réponses | `fr` ou `en`, choisie juste après (par défaut, la même). Langue des réponses et des comptes rendus de l'agent, enregistrée dans `CLAUDE.md`. |
 | `SKILL.md` | Le fichier de la skill : un frontmatter, puis les instructions. Budget : 80 lignes. |
@@ -124,7 +124,7 @@ Quatre idées à retenir :
 | Critère d'acceptation | Condition vérifiable qui dit qu'un ticket est réussi (CA1, CA2…). |
 | Definition of Done | Liste de ce qui doit être vrai pour dire « fini ». |
 | ADR | Note qui garde une décision d'architecture et pourquoi elle a été prise. |
-| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (3 occurrences, `learn-skill` proposée), `accepted/` (clos par une skill ou une règle de `LEARNED-RULES.md`) et `rejected/` (abandonnés, avec la raison) : une friction refusée n'est pas notée à nouveau. Écrits seulement par `record.sh`, qui les pousse directement sur `main`. Un record dont la PR est ouverte reste dans `ready/`, marqué en attente, et passe tout seul dans `accepted/` une fois la PR fusionnée. |
+| Skill backlog | `docs/skill-backlog/` : un record numéroté par friction (erreur répétée, procédure refaite à la main). Le dossier tient lieu de statut : `to-evaluate/` (comptée), `ready/` (3 occurrences, `learn-skill` proposée), `accepted/` (clos par une skill ou une règle de `LEARNED-RULES.md`) et `rejected/` (abandonnés, avec la raison) : une friction refusée n'est pas notée à nouveau. Écrits seulement par `main-write.sh`, qui les pousse directement sur `main`. Un record dont la PR est ouverte reste dans `ready/`, marqué en attente, et passe tout seul dans `accepted/` une fois la PR fusionnée. |
 | Checklist Pass/Fail | Bilan de fin de travail. Chaque Pass vérifiable donne sa preuve (commande + résultat, branche, fichiers). |
 | « Reports : … » | Ligne du compte rendu qui liste ce qui est remis à plus tard (ou « aucun nouveau » / « none », selon la langue des réponses). |
 | Conventional Commits | Format des messages de commit : `type(scope): résumé` (ex. `feat(auth): add login`). |

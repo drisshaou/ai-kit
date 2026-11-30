@@ -1,29 +1,36 @@
 #!/usr/bin/env bash
-# ai-kit record.sh: manages the skill-backlog records (docs/skill-backlog/) directly on the
-# main branch, from a hidden worktree (.git/ai-kit-agents, sparse, detached). Ticket branches
-# never carry records, so they never conflict or go stale.
+# ai-kit main-write.sh: writes directly on the main branch, from a hidden worktree
+# (.git/ai-kit-agents, sparse on docs/skill-backlog/ and docs/tickets/, detached):
+# - skill-backlog records, so ticket branches never carry them;
+# - ticket claims (Assignee line), so a taken ticket is visible and locked for everyone at once.
 #
 # Usage (from anywhere in the repository):
-#   record.sh list [ready|to-evaluate|accepted|rejected|active|all] [--fetch]
+#   main-write.sh list [ready|to-evaluate|accepted|rejected|active|all] [--fetch]
 #                                                       ids, comma-separated (active = to-evaluate + ready;
 #                                                       all = one line per folder)
-#   record.sh new <slug> <type> <trigger> <problem> <expected> [example]
-#   record.sh hit <id>                                  one more occurrence (moves to ready/ at the threshold)
-#   record.sh pending <id> skill|rule <name> <pr>       PR opened: notes it, the record stays in ready/
-#   record.sh close <id> accepted|rejected <result>     fills "Result" and moves to accepted/ or rejected/
+#   main-write.sh new <slug> <type> <trigger> <problem> <expected> [example]
+#   main-write.sh hit <id>                                  one more occurrence (moves to ready/ at the threshold)
+#   main-write.sh pending <id> skill|rule <name> <pr>       PR opened: notes it, the record stays in ready/
+#   main-write.sh close <id> accepted|rejected <result>     fills "Result" and moves to accepted/ or rejected/
 # A pending record is closed by itself once its skill (.claude/skills/<name>/SKILL.md) or its
 # rule ("## NNN — " heading in LEARNED-RULES.md) is on the main branch (checked by "list").
-#   record.sh path <id>                                 path of the record in the hidden worktree
-#   record.sh sync                                      updates the hidden worktree, pushes pending commits
-# <id> is the number (007) or the full name (007-docker-rebuild). Needs only git.
-# Installed by init-project in .claude/skills/learn-skill/scripts/record.sh.
+#   main-write.sh path <id>                                 path of the record in the hidden worktree
+#   main-write.sh claim <ticket>                            writes "git config user.name" as Assignee on main;
+#                                                       refused if someone else has it (push race included)
+#   main-write.sh release <ticket>                          clears your own claim
+#   main-write.sh tickets                                   tickets on main with their Assignee
+#   main-write.sh sync                                      updates the hidden worktree, pushes pending commits
+# <id> is the number (007) or the full name (007-docker-rebuild); <ticket> is a file name in
+# docs/tickets/ (with or without .md) or its unique prefix. Needs only git.
+# Installed by init-project in .claude/skills/learn-skill/scripts/main-write.sh.
 set -uo pipefail
 
 THRESHOLD=3
 SUB="docs/skill-backlog"
+TICKETS="docs/tickets"
 FOLDERS="to-evaluate ready accepted rejected"
 
-die() { echo "ai-kit record: $*" >&2; exit 1; }
+die() { echo "ai-kit main-write: $*" >&2; exit 1; }
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git repository"
 common="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir)" || die "no git dir"
@@ -54,7 +61,7 @@ wt() { git -C "$WT" "$@"; }
 lock() {
   local i=0
   until mkdir "$LOCK" 2>/dev/null; do
-    i=$((i + 1)); [ "$i" -ge 20 ] && die "busy (remove $LOCK if no other record.sh is running)"
+    i=$((i + 1)); [ "$i" -ge 20 ] && die "busy (remove $LOCK if no other main-write.sh is running)"
     sleep 0.5
   done
   trap 'rmdir "$LOCK" 2>/dev/null' EXIT
@@ -70,11 +77,14 @@ fetch() {
 }
 
 setup() {
-  [ -e "$WT/.git" ] && return 0
+  if [ -e "$WT/.git" ]; then
+    wt sparse-checkout list 2>/dev/null | grep -qx "$TICKETS" || wt sparse-checkout set "$SUB" "$TICKETS" || die "sparse-checkout failed"
+    return 0
+  fi
   git -C "$root" rev-parse -q --verify "$base^{commit}" >/dev/null || die "$base not found (push the main branch first)"
   git -C "$root" worktree prune
   git -C "$root" worktree add -q --no-checkout --detach "$WT" "$base" || die "cannot create $WT"
-  wt sparse-checkout set "$SUB" || die "sparse-checkout failed"
+  wt sparse-checkout set "$SUB" "$TICKETS" || die "sparse-checkout failed"
   wt checkout -q --detach 2>/dev/null || wt checkout -q 2>/dev/null || die "checkout failed in $WT"
 }
 
@@ -107,14 +117,14 @@ publish() {
     fetch 30
     after="$(git -C "$root" rev-parse "$base")"
     if [ "$before" = "$after" ]; then
-      echo "ai-kit record: push to $remote/$branch refused (offline, no rights or protected branch)." >&2
-      echo "ai-kit record: the commit is kept in the hidden worktree and will be pushed by the next record.sh call." >&2
+      echo "ai-kit main-write: push to $remote/$branch refused (offline, no rights or protected branch)." >&2
+      echo "ai-kit main-write: the commit is kept in the hidden worktree and will be pushed by the next main-write.sh call." >&2
       return 2
     fi
     refresh
     [ -n "${NEW_ID:-}" ] && renumber
   done
-  echo "ai-kit record: push failed 3 times, kept locally." >&2
+  echo "ai-kit main-write: push failed 3 times, kept locally." >&2
   return 2
 }
 
@@ -145,7 +155,7 @@ renumber() {
   sed "1s/^# $num /# ${new%%-*} /" "$WT/$SUB/to-evaluate/$new.md" > "$WT/$SUB/to-evaluate/$new.md.tmp" \
     && mv -f "$WT/$SUB/to-evaluate/$new.md.tmp" "$WT/$SUB/to-evaluate/$new.md"
   wt add -A -- "$SUB" && wt commit -q --no-verify --amend -m "chore(agents): log friction $new" || die "cannot renumber $NEW_ID"
-  echo "ai-kit record: $NEW_ID renumbered $new (number taken meanwhile)" >&2
+  echo "ai-kit main-write: $NEW_ID renumbered $new (number taken meanwhile)" >&2
   NEW_ID="$new"
 }
 
@@ -193,7 +203,36 @@ template() {
   skeleton
 }
 
-commit() { wt add -A -- "$SUB" && wt commit -q --no-verify -m "$1" -- "$SUB" || die "commit failed"; }
+commit() {
+  local dir="${2:-$SUB}"
+  wt add -A -- "$dir" && wt commit -q --no-verify -m "$1" -- "$dir" || die "commit failed"
+}
+
+find_ticket() {
+  local t="${1#"$TICKETS"/}" f found=""
+  t="${t%.md}"
+  case "$t" in */*|"") die "bad ticket: $1" ;; esac
+  for f in "$WT/$TICKETS/$t".md "$WT/$TICKETS/$t"?*.md; do
+    [ -f "$f" ] || continue
+    [ -n "$found" ] && [ "$found" != "$f" ] && die "several tickets match $1"
+    found="$f"
+  done
+  [ -n "$found" ] || die "ticket $1 not found on $branch (merge the tickets first)"
+  echo "$found"
+}
+
+assignee_of() {
+  awk '/^- \*\*(Assignee|Assigné à)/ { i = index($0, ":** "); v = i ? substr($0, i + 4) : ""
+    gsub(/^[ \t]+|[ \t]+$/, "", v); if (v == "-" || v == "{{ASSIGNEE}}" || v == "—") v = ""; print v; exit }' "$1"
+}
+
+set_assignee() {
+  NAME="$2" awk '
+    /^- \*\*(Assignee|Assigné à)/ && !done { i = index($0, ":** "); if (i) $0 = substr($0, 1, i + 3) ENVIRON["NAME"]; done = 1 }
+    { print }
+    END { if (!done) exit 3 }' "$1" > "$1.tmp" || { rm -f "$1.tmp"; die "no Assignee line in $(basename "$1")"; }
+  mv -f "$1.tmp" "$1"
+}
 
 today() { date +%Y-%m-%d; }
 
@@ -238,7 +277,7 @@ close_merged() {
       if [ "$(lang)" = fr ]; then close_record "$f" accepted "règle dans LEARNED-RULES.md (PR $pr)"
       else close_record "$f" accepted "rule in LEARNED-RULES.md (PR $pr)"; fi
     else continue; fi
-    echo "ai-kit record: $id accepted, its PR $pr is merged" >&2
+    echo "ai-kit main-write: $id accepted, its PR $pr is merged" >&2
     changed=1
   done
   [ "$changed" = 1 ] && publish >/dev/null
@@ -305,7 +344,7 @@ case "$cmd" in
         print s }' > "$out" || die "cannot write $out"
     commit "chore(agents): log friction $id"
     NEW_ID="$id"; publish; rc=$?
-    echo "ai-kit record: $NEW_ID created (1 occurrence)"; exit "$rc"
+    echo "ai-kit main-write: $NEW_ID created (1 occurrence)"; exit "$rc"
     ;;
   hit)
     [ $# -eq 1 ] || die "usage: hit <id>"
@@ -345,7 +384,7 @@ case "$cmd" in
     esac
     commit "$msg"
     publish; rc=$?
-    echo "ai-kit record: $id at $count occurrence(s)$( [ "$count" -ge "$THRESHOLD" ] && echo ", ready for learn-skill")"; exit "$rc"
+    echo "ai-kit main-write: $id at $count occurrence(s)$( [ "$count" -ge "$THRESHOLD" ] && echo ", ready for learn-skill")"; exit "$rc"
     ;;
   pending)
     [ $# -eq 4 ] || die "usage: pending <id> skill|rule <name> <pr>"
@@ -359,7 +398,55 @@ case "$cmd" in
     set_result "$f" "pending: $2 $3 $pr"
     commit "chore(agents): friction $id pending ($2 $3, PR $pr)"
     publish; rc=$?
-    echo "ai-kit record: $id waits for PR $pr; closed by itself once merged"; exit "$rc"
+    echo "ai-kit main-write: $id waits for PR $pr; closed by itself once merged"; exit "$rc"
+    ;;
+  claim)
+    [ $# -eq 1 ] || die "usage: claim <ticket>"
+    me="$(git -C "$root" config user.name)"
+    [ -n "$me" ] || die "git config user.name is empty: set it first"
+    lock; fetch 30; setup; refresh; publish >/dev/null 2>&1
+    for i in 1 2 3; do
+      f="$(find_ticket "$1")" || exit 1
+      t="$(basename "$f" .md)"
+      who="$(assignee_of "$f")"
+      if [ -n "$who" ]; then
+        [ "$who" = "$me" ] && { echo "ai-kit main-write: $t is already yours"; exit 0; }
+        die "$t is taken by $who"
+      fi
+      set_assignee "$f" "$me"
+      commit "chore(tickets): claim $t ($me)" "$TICKETS"
+      if [ -z "$remote" ]; then publish || exit 1; echo "ai-kit main-write: $t claimed by $me"; exit 0; fi
+      if wt push -q "$remote" "HEAD:refs/heads/$branch" 2>/dev/null; then
+        fetch 10; echo "ai-kit main-write: $t claimed by $me"; exit 0
+      fi
+      wt reset -q --hard HEAD~1
+      before="$(git -C "$root" rev-parse "$base")"; fetch 30; after="$(git -C "$root" rev-parse "$base")"
+      [ "$before" = "$after" ] && die "push to $remote/$branch refused (offline, no rights or protected branch): $t not claimed"
+      refresh
+    done
+    die "could not claim $1 (main keeps moving), try again"
+    ;;
+  release)
+    [ $# -eq 1 ] || die "usage: release <ticket>"
+    me="$(git -C "$root" config user.name)"
+    lock; fetch 30; setup; refresh
+    f="$(find_ticket "$1")" || exit 1
+    t="$(basename "$f" .md)"
+    who="$(assignee_of "$f")"
+    [ -n "$who" ] || die "$t is not claimed"
+    [ "$who" = "$me" ] || die "$t is claimed by $who, not by you"
+    set_assignee "$f" "-"
+    commit "chore(tickets): release $t" "$TICKETS"
+    publish; rc=$?
+    echo "ai-kit main-write: $t released"; exit "$rc"
+    ;;
+  tickets)
+    lock; fetch 10; setup; refresh
+    for f in "$WT/$TICKETS"/*.md; do
+      [ -f "$f" ] || continue
+      who="$(assignee_of "$f")"
+      echo "$(basename "$f" .md): ${who:--}"
+    done
     ;;
   close)
     [ $# -eq 3 ] || die "usage: close <id> accepted|rejected <result>"
@@ -370,10 +457,10 @@ case "$cmd" in
     case "$f" in */accepted/*|*/rejected/*) die "$id is already closed" ;; esac
     close_record "$f" "$2" "$3"
     publish; rc=$?
-    echo "ai-kit record: $id $2 ($3)"; exit "$rc"
+    echo "ai-kit main-write: $id $2 ($3)"; exit "$rc"
     ;;
   *)
-    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
     [ -z "$cmd" ] || [ "$cmd" = help ] || [ "$cmd" = -h ] || exit 1
     ;;
 esac
