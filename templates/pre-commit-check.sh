@@ -25,10 +25,15 @@ if [ ! -x "$check" ]; then
   exit 0
 fi
 
-[ -d "$root/.claude/skills" ] || exit 0
+# Check what is being committed (the index), not the working tree: a fix left unstaged
+# must not let a broken skill through, and an unstaged draft must not block a good commit.
+[ -n "$(git -C "$root" ls-files -- .claude/skills)" ] || exit 0
+snap="$(mktemp -d)" || { echo "ai-kit: no temporary folder, project skills not checked." >&2; exit 0; }
+trap 'rm -rf "$snap"' EXIT
+git -C "$root" ls-files -z -- .claude/skills .agents/skills | git -C "$root" checkout-index -z --stdin --prefix="$snap/"
 
-if ! "$check" check "$root/.claude/skills" --agents "$root/.agents/skills"; then
-  echo "ai-kit: commit blocked, fix the FAIL items above." >&2
+if ! "$check" check "$snap/.claude/skills" --agents "$snap/.agents/skills"; then
+  echo "ai-kit: commit blocked, fix the FAIL items above (checked: the staged version of the skills)." >&2
   exit 1
 fi
 

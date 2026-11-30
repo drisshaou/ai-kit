@@ -58,13 +58,19 @@ if [ -n "$remote" ]; then base="refs/remotes/$remote/$branch"; else base="refs/h
 
 wt() { git -C "$WT" "$@"; }
 
+# One call at a time per clone. A lock whose process is gone (killed, crashed) is taken over.
 lock() {
-  local i=0
+  local i=0 pid
   until mkdir "$LOCK" 2>/dev/null; do
+    pid="$(cat "$LOCK/pid" 2>/dev/null)"
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null; continue
+    fi
     i=$((i + 1)); [ "$i" -ge 20 ] && die "busy (remove $LOCK if no other main-write.sh is running)"
     sleep 0.5
   done
-  trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+  echo $$ > "$LOCK/pid"
+  trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null' EXIT
 }
 
 fetch() {
@@ -94,7 +100,10 @@ setup() {
 refresh() {
   wt rebase -q --autostash "$base" >/dev/null 2>&1 && return 0
   wt rebase --abort >/dev/null 2>&1
+  local ref="refs/ai-kit/dropped/$(date +%Y%m%d-%H%M%S)-$$"
+  git -C "$root" update-ref "$ref" "$(wt rev-parse HEAD)" || die "cannot keep the local changes; nothing dropped"
   echo "ai-kit main-write: dropped local changes that conflict with $branch: $(wt log --format=%s "$base..HEAD" | paste -sd';' -)" >&2
+  echo "ai-kit main-write: they are kept in $ref (see: git log -p $base..$ref)" >&2
   wt reset -q --hard "$base"
 }
 
@@ -102,7 +111,8 @@ ahead() { [ "$(wt rev-list --count "$base..HEAD")" -gt 0 ]; }
 
 # Publishes the commits of the hidden worktree on the main branch.
 # Returns 0 = on main; 2 = kept locally (offline, no rights, protected branch);
-# 3 = main moved meanwhile: the last commit is dropped and the operation must be replayed.
+# 3 = main moved meanwhile: the operation's commit (if any, after OP_BASE) is dropped and the
+#     operation must be replayed; commits made before the operation are kept and rebased.
 push() {
   if [ -z "$remote" ]; then
     local sha target
@@ -125,7 +135,7 @@ push() {
     echo "ai-kit main-write: the commit is kept in the hidden worktree and will be pushed by the next main-write.sh call." >&2
     return 2
   fi
-  wt reset -q --hard HEAD~1
+  [ "$(wt rev-parse HEAD)" != "${OP_BASE:-}" ] && [ -n "${OP_BASE:-}" ] && wt reset -q --hard "$OP_BASE"
   refresh
   return 3
 }
@@ -142,6 +152,7 @@ prepare() {
 run() {
   local i rc
   for i in 1 2 3 4 5; do
+    OP_BASE="$(wt rev-parse HEAD)"
     "$@"
     push; rc=$?
     [ "$rc" -eq 3 ] || return "$rc"
@@ -153,9 +164,11 @@ run() {
 next_number() {
   local max=0 d f n
   for d in $FOLDERS; do
-    for f in "$WT/$SUB/$d"/[0-9][0-9][0-9]-*.md; do
+    for f in "$WT/$SUB/$d"/[0-9]*-*.md; do
       [ -f "$f" ] || continue
-      n="$(basename "$f" | cut -c1-3 | sed 's/^0*//')"; n="${n:-0}"
+      n="$(basename "$f")"; n="${n%%-*}"
+      case "$n" in *[!0-9]*) continue ;; esac
+      n="$(echo "$n" | sed 's/^0*//')"; n="${n:-0}"
       [ "$n" -gt "$max" ] && max="$n"
     done
   done
@@ -426,7 +439,7 @@ case "$cmd" in
     lock; setup; find_record "$1"
     ;;
   sync)
-    prepare; push
+    prepare; run true
     ;;
   new)
     [ $# -ge 5 ] || die "usage: new <slug> <type> <trigger> <problem> <expected> [example]"
