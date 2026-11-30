@@ -36,7 +36,7 @@ Run it again after manually adding a global skill to the kit. `learn-skill` crea
 - **`.env`**: on the Claude side, reading and editing are blocked by `settings.json` (`.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`, at the project root and in every subfolder; `.env.example` stays accessible). These rules also apply to the commands Claude recognizes (`cat`, `head`, `tail`…). On the Codex side, the rules block `cat`, `head`, `tail`, `less`, `more` and `bat` on these files at the root (`.env` or `./.env`), but neither those in subfolders nor its native file reading: the ban is therefore also written in `AGENTS.md`. A refusal shows in the session, and the agent must report it to you.
 - **Containers**: `init-project` detects `Dockerfile`, Compose files and `.devcontainer/`, and always asks whether the project uses containers and where tests and lint run. Commands are then written as they are really run (e.g. `docker compose exec api npm test`). Both agents are forbidden `docker system prune`, `docker volume rm`/`prune` and `docker compose down -v`/`--volumes`, which delete data; an option placed before `-v` still gets through.
 - **Line budgets** (warning, never blocking): `CLAUDE.tpl.md` ≤ 100 and `AGENTS.tpl.md` ≤ 45 (checked at commit time in the kit), each `SKILL.md` ≤ 80, and a project's `CLAUDE.md` + `LEARNED-RULES.md` ≤ 150 together (checked at the start of each session; nothing shows when within the limit).
-- **Copied skills and templates**: an improvement of the kit's skills or of the templates copied in `.claude/templates/` does not reach already initialized projects. The affected files must be copied again into those projects.
+- **Copied skills and templates**: an improvement of the kit does not reach already initialized projects by itself. Running `~/.claude/templates/init-files.sh <lang>` again in a project replaces the kit scripts and adds the new skills and templates; skills and templates already in the project are kept, so their improvements must be copied by hand.
 - Codex rules are experimental and only apply to commands run outside the sandbox, in a trusted project. To test a command: `codex execpolicy check --pretty --rules .codex/rules/default.rules -- rm -rf build`.
 - Codex asks to approve a project's hooks once (`/hooks` in Codex). A reported bug prevents `SessionStart` hooks from running in the Codex Desktop app; the CLI is not affected.
 - `disable-model-invocation` is a Claude Code setting. On the Codex side, each skill's description ("use only when the user explicitly asks") is what prevents automatic triggering.
@@ -61,14 +61,17 @@ ai-kit/
 │   └── init-project/            # the kit's only global skill, bilingual
 └── templates/
     ├── check-skill.sh           # deterministic skill checks (copied into each project)
-    ├── main-write.sh                # skill-backlog records, pushed to main (copied into each project)
+    ├── main-write.sh            # records and ticket claims, pushed to main (copied into each project)
+    ├── sync-agents.sh           # brings main's skills and rules into a branch (copied into each project)
+    ├── session-start.sh         # what both session hooks print (copied into each project)
+    ├── init-files.sh            # copies the kit files into a project (run by init-project)
     ├── settings.tpl.json        # .claude/settings.json (permissions + SessionStart hook)
     ├── codex-hooks.tpl.json     # .codex/hooks.json (SessionStart hook)
     ├── codex-rules.tpl.rules    # .codex/rules/default.rules (forbidden commands)
     ├── pre-commit.tpl.sh        # the project's .githooks/pre-commit (calls pre-commit-check.sh)
     ├── pre-commit-check.sh      # the kit checks before a commit, called by any hook tool
     ├── en/                      # CLAUDE, LEARNED-RULES, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL, SKILL-RECORD
-    │   └── skills/              # write-feature-spec, plan-spec-tickets, implement-ticket, prepare-pr, learn-skill
+    │   └── skills/              # the 8 workflow skills
     └── fr/                      # same files, in French
         └── skills/
 ```
@@ -103,7 +106,7 @@ The agent first asks for the **project language** (`fr` / `en`): every project f
 - `CLAUDE.md` (rules about how the agent works only, < 150 lines) and `LEARNED-RULES.md` (rules learned later with `learn-skill`, loaded by `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, containers, folders, dev/format/lint/type-check/build commands) and `AGENTS.md` (for Codex: pointer to `CLAUDE.md`, ban on reading `.env` and duty to report a refused command)
 - `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`
 - `docs/TESTING.md` (tool, location, naming, test commands, evidence format). Its status is "Existing", "Set up on …" or "Not installed": in the last case, `implement-ticket` stops and first proposes the ticket that sets up the tool.
-- **The 8 workflow skills** in `.claude/skills/` (in the chosen language), their Codex links in `.agents/skills/`, the `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh` and `sync-agents.sh` scripts, and the templates they use later (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) in `.claude/templates/`, so a clone works without the kit; they are validated right after the copy
+- **The 8 workflow skills** in `.claude/skills/` (in the chosen language), their Codex links in `.agents/skills/`, the `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh` and `session-start.sh` scripts, and the templates they use later (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) in `.claude/templates/`, so a clone works without the kit; they are validated right after the copy
 - `.claude/settings.json` and `.codex/hooks.json` (skill-check hooks; permissions on the Claude side)
 - `.codex/rules/default.rules` (forbidden commands on the Codex side)
 - `.githooks/pre-commit` if no Git hook existed; otherwise, after your approval, one line calling `pre-commit-check.sh` in the existing hook (Husky, lefthook, pre-commit…)
@@ -161,11 +164,11 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # warns if bot
 
 - `check` and `budget` change no file; only `validate` writes the fingerprint.
 - Fingerprints of validated skills are stored in `.claude/skills/.validated` for a project and in `skills/.validated` for the kit (to be versioned).
-- **Session start** (Claude and Codex): the hook runs `check --changed` and `budget` on `CLAUDE.md` + `LEARNED-RULES.md`, then lists the ready records (`main-write.sh list ready`). When there is nothing to report, it prints nothing and costs no tokens. Outside a Git repository (before `git init`), the Codex hook checks the current folder. If the script is missing, the hook does nothing.
+- **Session start** (Claude and Codex): both hooks call the same script, `session-start.sh`: it runs `check --changed` and `budget` on `CLAUDE.md` + `LEARNED-RULES.md`, then lists the ready records, apart from those whose PR is already open. When there is nothing to report, it prints nothing and costs no tokens. Outside a Git repository (before `git init`), the Codex hook checks the current folder. If the script is missing, the hook does nothing.
 - **Commit**: the `pre-commit` blocks if a project skill is not conformant. Since the script is copied into the project, these checks also work on a clone where the kit is not installed.
 
 ### Kit tests (`tests/run.sh`)
 
-`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
+`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
 
 **Contributing:** every change to a kit script comes with its tests in `tests/run.sh`.

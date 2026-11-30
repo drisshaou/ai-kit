@@ -116,6 +116,34 @@ EOF
   ok  "push race retried" "$M" new race-a Failure t p e
   rm -f "$P/.git/hooks/pre-push"
   ok  "clashing number renumbered" sh -c "'$M' list to-evaluate | grep -q '003-race-b' && '$M' list to-evaluate | grep -q '004-race-a'"
+  # Same record changed by both clones: replayed, both counted, never stuck.
+  git -C "$TMP/mw/b" config user.name B
+  cat > "$P/.git/hooks/pre-push" <<EOF
+#!/bin/sh
+[ -f "$TMP/mw/raced2" ] && exit 0; touch "$TMP/mw/raced2"
+( unset \$(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p'); cd "$TMP/mw/b" && "$M" hit 003 ) >/dev/null 2>&1
+exit 0
+EOF
+  chmod +x "$P/.git/hooks/pre-push"
+  ok  "concurrent hits on the same record replayed" "$M" hit 003
+  rm -f "$P/.git/hooks/pre-push"
+  ok  "both concurrent hits counted" sh -c "'$M' list ready | grep -q '003-race-b'"
+  cat > "$P/.git/hooks/pre-push" <<EOF
+#!/bin/sh
+[ -f "$TMP/mw/raced3" ] && exit 0; touch "$TMP/mw/raced3"
+( unset \$(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p'); cd "$TMP/mw/b" && "$M" hit 004 ) >/dev/null 2>&1
+exit 0
+EOF
+  chmod +x "$P/.git/hooks/pre-push"
+  ok  "close while another clone hits: replayed" "$M" close 004 rejected "dropped (test)"
+  rm -f "$P/.git/hooks/pre-push"
+  ok  "next calls not blocked after a conflict" "$M" list all
+  # An unpushed local commit that conflicts with main (e.g. left by an offline call) is dropped.
+  ( cd "$P/.git/ai-kit-agents" && f="$(ls docs/skill-backlog/*/003-*.md)" && echo local >> "$f" && git commit -qam "local only" )
+  ( cd "$TMP/mw/b" && "$M" sync >/dev/null 2>&1; f="$(ls .git/ai-kit-agents/docs/skill-backlog/*/003-*.md)"; echo remote >> "$f"
+    git -C .git/ai-kit-agents commit -qam "remote change" && git -C .git/ai-kit-agents push -q origin HEAD:main 2>/dev/null )
+  ok  "conflicting unpushed commit dropped instead of blocking" sh -c "'$M' list ready --fetch && '$M' list all"
+  ok  "main kept the other clone's change" sh -c "git -C '$P.git' show main:\$(git -C '$P.git' ls-tree -r --name-only main | grep 003-) | grep -q remote"
   printf '#!/bin/sh\nexit 1\n' > "$P.git/hooks/pre-receive"; chmod +x "$P.git/hooks/pre-receive"
   ko  "protected main reported" "$M" hit 003
   rm -f "$P.git/hooks/pre-receive"
@@ -151,6 +179,7 @@ EOF
   ok  "release your own ticket" "$M" release 01-01
   ok  "released ticket is free" sh -c "'$M' tickets | grep -qx '01-01-login: -'"
   ko  "unknown ticket refused" "$M" claim 99
+  ko  "wildcard in a ticket name refused" "$M" claim "01-*"
   cd "$TMP" || return
 }
 
@@ -202,7 +231,7 @@ t_hooks() {
   local P="$TMP/hk/p" S out
   mkdir -p "$TMP/hk"; new_project "$P" remote
   S="$P/.claude/skills/learn-skill/scripts"; mkdir -p "$S"
-  cp "$TPL/check-skill.sh" "$TPL/main-write.sh" "$S/"
+  cp "$TPL/check-skill.sh" "$TPL/main-write.sh" "$TPL/session-start.sh" "$S/"
   skill "$P/.claude/skills" learn-skill --- "name: learn-skill" "description: Learns. Use only when asked." --- "# x"
   cd "$P" || return
   for i in 1 2 3; do [ "$i" = 1 ] && "$S/main-write.sh" new rebuild Repetition t p e >/dev/null 2>&1 || "$S/main-write.sh" hit 001 >/dev/null 2>&1; done
@@ -210,6 +239,29 @@ t_hooks() {
   ok  "Claude hook lists the ready record" sh -c "printf '%s' '$out' | grep -q 'ready: 001-rebuild'"
   out="$(bash -c "$(hook_cmd "$TPL/codex-hooks.tpl.json")" 2>&1)"
   ok  "Codex hook lists the ready record" sh -c "printf '%s' '$out' | grep -q 'ready: 001-rebuild'"
+  ok  "Codex hook names the Codex call" sh -c "printf '%s' '$out' | grep -qF '\$learn-skill'"
+  "$S/main-write.sh" pending 001 skill rebuild 7 >/dev/null 2>&1
+  out="$(CLAUDE_PROJECT_DIR="$P" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  ok  "record with an open PR not suggested" sh -c "printf '%s' '$out' | grep -q 'waiting for their PR: 001-rebuild' && ! printf '%s' '$out' | grep -q 'records ready'"
+  ok  "silent hook when nothing to say" test -z "$(cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP/none" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  cd "$TMP" || return
+}
+
+# ---------------------------------------------------------------- init-files.sh
+t_initfiles() {
+  local P="$TMP/if/p" S=.claude/skills/learn-skill/scripts n
+  mkdir -p "$TMP/if"; git init -q "$P"; cd "$P" || return
+  ok  "init-files fr runs and validates" "$TPL/init-files.sh" fr
+  n="$(ls "$TPL/fr/skills" | wc -l | tr -d ' ')"
+  ok  "every workflow skill copied and linked" test "$(ls .claude/skills | wc -l | tr -d ' ')" = "$n" -a "$(ls .agents/skills | wc -l | tr -d ' ')" = "$n"
+  ok  "skills pass check with their links" .claude/skills/learn-skill/scripts/check-skill.sh check .claude/skills --agents .agents/skills
+  ok  "kit scripts executable" sh -c "for f in check-skill main-write pre-commit-check sync-agents session-start; do test -x $S/\$f.sh || exit 1; done"
+  ok  "templates copied in the project language" grep -q "Assigné à" .claude/templates/TICKET.tpl.md
+  ok  "docs folders with .gitkeep" test -f docs/skill-backlog/rejected/.gitkeep -a -f docs/drafts/.gitkeep
+  echo "# mine" >> .claude/skills/prepare-pr/SKILL.md; echo old > $S/main-write.sh
+  ok  "rerun keeps an existing skill" sh -c "'$TPL/init-files.sh' fr >/dev/null; grep -q '# mine' .claude/skills/prepare-pr/SKILL.md"
+  ok  "rerun updates the kit scripts" cmp -s "$TPL/main-write.sh" $S/main-write.sh
+  ko  "unknown language refused" "$TPL/init-files.sh" de
   cd "$TMP" || return
 }
 
@@ -261,6 +313,7 @@ run_group pre-commit t_precommit
 run_group install t_install
 run_group hooks t_hooks
 run_group sync t_sync
+run_group init-files t_initfiles
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

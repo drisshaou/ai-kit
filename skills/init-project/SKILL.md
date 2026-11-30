@@ -14,7 +14,7 @@ Ask first, in both languages, two questions:
 2. "Langue des réponses / Reply language: **fr** or **en**? (par défaut / default: `<lang>`)" → `<reply>`: from then on, talk to me in this language, during this skill and in every later session. Skip this question if `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` already contains a `Reply in …` line: use it. If both contain one with different languages, ask the question.
 
 The reply language is personal: in `CLAUDE.md`, `{{REPLY_LANGUAGE}}` is only the default for people who set none; fill it with the name of `<reply>` written in `<lang>` (fr project: « français » / « anglais »; en project: "French" / "English"). The project language is fixed once and never changes.
-- All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `pre-commit-check.sh`, `check-skill.sh`, `main-write.sh`, `sync-agents.sh`) are in `~/.claude/templates/`.
+- All templates come from `~/.claude/templates/<lang>/`; shared files (`settings.tpl.json`, `codex-hooks.tpl.json`, `codex-rules.tpl.rules`, `pre-commit.tpl.sh`, `init-files.sh` and the kit scripts) are in `~/.claude/templates/`.
 - If `<lang>` is **fr**, also ask for the language rule for code and commits (placeholder `{{CODE_LANGUAGE_RULE}}`).
 
 ## Phase 1: Context detection
@@ -48,13 +48,11 @@ Once the summary is validated, generate, strictly following the templates:
 5. `docs/TESTING.md` from `TESTING.tpl.md`, filled with the answers of the Tests and Containers parts.
 6. `.claude/settings.json` from `settings.tpl.json` (permissions adapted to the validated commands + `SessionStart` hook). **Remove every `allow` line whose command is unknown, empty, `none` or `aucun`**: an empty `{{CMD_TEST}}` would give `Bash( *)`.
 7. `.codex/hooks.json` from `codex-hooks.tpl.json`, and `.codex/rules/default.rules` from `codex-rules.tpl.rules`.
-8. **Workflow skills, in `<lang>`:** copy each folder of `~/.claude/templates/<lang>/skills/` into `.claude/skills/`, copy `~/.claude/templates/check-skill.sh`, `~/.claude/templates/main-write.sh`, `~/.claude/templates/pre-commit-check.sh` and `~/.claude/templates/sync-agents.sh` to `.claude/skills/learn-skill/scripts/` (executable), then for each skill create the Codex link `ln -s ../../.claude/skills/<name> .agents/skills/<name>` and run `.claude/skills/learn-skill/scripts/check-skill.sh validate .claude/skills <name> --agents .agents/skills`. Give the output as evidence.
-   Then copy `SPEC.tpl.md`, `TICKET.tpl.md`, `ADR.tpl.md`, `SKILL.tpl.md` and `SKILL-RECORD.tpl.md` from `~/.claude/templates/<lang>/` to `.claude/templates/`: the skills read them there, so a clone works without the kit.
+8. **Kit files:** from the project root, run `~/.claude/templates/init-files.sh <lang>` and give its output as evidence. It copies the workflow skills (Codex links in `.agents/skills/`, each one validated), the kit scripts into `.claude/skills/learn-skill/scripts/`, the templates used after setup into `.claude/templates/` (so a clone works without the kit) and creates the `docs/` folders with their `.gitkeep`. If it reports a `FAIL`, stop and show it to me.
 9. **Pre-commit hook:** if no hook existed, `.githooks/pre-commit` from `pre-commit.tpl.sh` (it only calls `pre-commit-check.sh`), made executable, then `git config core.hooksPath .githooks`. Otherwise apply what was decided in Phase 2 and never set `core.hooksPath`: it would disable the existing tool.
-10. The folders `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/`, `docs/skill-backlog/to-evaluate/`, `docs/skill-backlog/ready/`, `docs/skill-backlog/accepted/`, `docs/skill-backlog/rejected/` (with a `.gitkeep` in each empty folder).
-11. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.
-12. Add `.claude/settings.local.json` to the project's `.gitignore` (create the file if missing; if it exists, propose the addition and wait for my approval).
-13. **Personal reply language (once per machine):** if `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` has no `Reply in …` line, propose adding `Reply in <reply language in English>.` to the missing one(s) and wait for my approval. These files are outside the project and never committed.
+10. If relevant, `docs/adr/001-stack-and-architecture.md` from `ADR.tpl.md`.
+11. Add `.claude/settings.local.json` to the project's `.gitignore` (create the file if missing; if it exists, propose the addition and wait for my approval).
+12. **Personal reply language (once per machine):** if `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` has no `Reply in …` line, propose adding `Reply in <reply language in English>.` to the missing one(s) and wait for my approval. These files are outside the project and never committed.
 
 If one of these files already exists, do not overwrite it: propose the changes and wait for my approval.
 At the end, remind me that Codex will ask to approve the new hook once (`/hooks` in Codex).
