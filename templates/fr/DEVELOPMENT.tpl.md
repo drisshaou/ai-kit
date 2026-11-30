@@ -19,6 +19,6 @@
 - Tests : voir `docs/TESTING.md`
 
 ## Après un clone
-1. `git config core.hooksPath .githooks` (active la vérification des skills avant chaque commit).
+1. {{HOOKS_SETUP}} (active les vérifications avant chaque commit, dont celle du kit).
 2. Codex : approuver une fois le hook du projet avec `/hooks`.
 3. Langue des réponses (personnelle, une fois par machine) : ajouter `Reply in <langue>.` à `~/.claude/CLAUDE.md` et `~/.codex/AGENTS.md`.

@@ -149,6 +149,7 @@ A template is never run: the agent copies it into your project, replacing the `{
 | `codex-hooks.tpl.json` | `.codex/hooks.json` | `init-project` | Once |
 | `codex-rules.tpl.rules` | `.codex/rules/default.rules` | `init-project` | Once |
 | `pre-commit.tpl.sh` | `.githooks/pre-commit` | `init-project` | Once, if no Git hook existed |
+| `pre-commit-check.sh` | `.claude/skills/learn-skill/scripts/pre-commit-check.sh` | `init-project` | Once; called by `.githooks/pre-commit` or by the existing hook tool |
 | `skills/*` (chosen language) | `.claude/skills/*` + links `.agents/skills/*` | `init-project` | Once |
 | `check-skill.sh` | `.claude/skills/learn-skill/scripts/check-skill.sh` | `init-project` | Once |
 | `SPEC.tpl.md` | `docs/specs/NN-<slug>.md` | `write-feature-spec` | For each feature |
