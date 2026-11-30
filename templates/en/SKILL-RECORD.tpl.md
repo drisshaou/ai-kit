@@ -6,4 +6,4 @@
 - **Problem:** {{WHAT_GOES_WRONG}}
 - **Expected skill:** {{WHAT_IT_SHOULD_DO}}
 - **Example (optional):** > "{{QUOTE}}"
-- **Result:** — *(filled by record.sh: `pending: …` until the PR is merged, then `skill <name> (PR #n)` | `rule in LEARNED-RULES.md (PR #n)` | `dropped (<reason>)`)*
+- **Result:** — *(filled by record.sh: `pending: …` until the PR is merged, then `skill <name> (PR #n)` | `rule in LEARNED-RULES.md (PR #n)` | `dropped (<reason>)` in `rejected/`)*

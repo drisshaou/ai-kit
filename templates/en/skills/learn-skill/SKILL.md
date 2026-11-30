@@ -62,9 +62,9 @@ After authorization, for a project skill or a rule, work on a dedicated branch:
 Give the script output as evidence. If it contains `FAIL`, fix only the reported items, show me the fix and wait for my approval before running it again.
 
 **Record follow-up** (if you started from one), with `R`, which pushes to main; never edit or commit the record by hand:
-- project skill or rule, once the PR is opened: `R pending <id> skill|rule <name> <PR number>`. The record stays in `ready/` and closes by itself once the PR is merged. If the PR is refused, it stays there: I choose to run `learn-skill` again or to drop it;
-- global skill, once committed in the kit: `R close <id> "global skill <name>"`;
-- dropped (I refuse the proposal in step 4 or a refused PR: duplicate, not useful, bug already fixed): `R close <id> "dropped (<reason>)"`.
+- project skill or rule, once the PR is opened: `R pending <id> skill|rule <name> <PR number>`. The record stays in `ready/` and moves by itself to `accepted/` once the PR is merged. If the PR is refused, it stays there: I choose to run `learn-skill` again or to drop it;
+- global skill, once committed in the kit: `R close <id> accepted "global skill <name>"`;
+- dropped (I refuse the proposal in step 4 or a refused PR: duplicate, not useful, bug already fixed): `R close <id> rejected "dropped (<reason>)"`.
 
 ## Step 6: Commit (and push for a global skill)
 Once the output is `PASS`, propose the commit and wait for my approval (an approval for "commit then push" covers both):
