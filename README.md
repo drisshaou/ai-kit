@@ -55,7 +55,8 @@ ai-kit/
 ├── GUIDE.md · GUIDE.fr.md       # overview and glossary (en / fr)
 ├── docs/assets/                 # workflow images of the README (stay in the kit)
 ├── install.sh
-├── .githooks/pre-commit         # checks skills, en/fr symmetry and budgets
+├── .githooks/pre-commit         # checks skills, en/fr symmetry and budgets; runs the tests when a script changes
+├── tests/run.sh                 # tests of the kit scripts, on throwaway repositories
 ├── skills/                      # global skills (Claude + Codex)
 │   └── init-project/            # the kit's only global skill, bilingual
 └── templates/
@@ -161,3 +162,9 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # warns if bot
 - Fingerprints of validated skills are stored in `.claude/skills/.validated` for a project and in `skills/.validated` for the kit (to be versioned).
 - **Session start** (Claude and Codex): the hook runs `check --changed` and `budget` on `CLAUDE.md` + `LEARNED-RULES.md`, then lists the ready records (`main-write.sh list ready`). When there is nothing to report, it prints nothing and costs no tokens. Outside a Git repository (before `git init`), the Codex hook checks the current folder. If the script is missing, the hook does nothing.
 - **Commit**: the `pre-commit` blocks if a project skill is not conformant. Since the script is copied into the project, these checks also work on a clone where the kit is not installed.
+
+### Kit tests (`tests/run.sh`)
+
+`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
+
+**Contributing:** every change to a kit script comes with its tests in `tests/run.sh`.
