@@ -88,14 +88,22 @@ setup() {
   wt checkout -q --detach 2>/dev/null || wt checkout -q 2>/dev/null || die "checkout failed in $WT"
 }
 
-# Brings the hidden worktree on top of the main branch, keeping commits not pushed yet.
+# Brings the hidden worktree on top of the main branch. Local commits not pushed yet (offline,
+# protected branch) are kept when they still apply; when they conflict with main (someone changed
+# the same record meanwhile), they are dropped with a warning instead of blocking every later call.
 refresh() {
   wt rebase -q --autostash "$base" >/dev/null 2>&1 && return 0
   wt rebase --abort >/dev/null 2>&1
-  die "cannot rebase the hidden worktree on $base (conflict on a record?). Inspect: git -C \"$WT\" status"
+  echo "ai-kit main-write: dropped local changes that conflict with $branch: $(wt log --format=%s "$base..HEAD" | paste -sd';' -)" >&2
+  wt reset -q --hard "$base"
 }
 
-publish() {
+ahead() { [ "$(wt rev-list --count "$base..HEAD")" -gt 0 ]; }
+
+# Publishes the commits of the hidden worktree on the main branch.
+# Returns 0 = on main; 2 = kept locally (offline, no rights, protected branch);
+# 3 = main moved meanwhile: the last commit is dropped and the operation must be replayed.
+push() {
   if [ -z "$remote" ]; then
     local sha target
     sha="$(wt rev-parse HEAD)"
@@ -108,23 +116,37 @@ publish() {
     fi
     return 0
   fi
-  [ "$(wt rev-list --count "$base..HEAD")" -gt 0 ] || return 0
-  local i
-  for i in 1 2 3; do
-    wt push -q "$remote" "HEAD:refs/heads/$branch" 2>/dev/null && { fetch 10; return 0; }
-    local before after
-    before="$(git -C "$root" rev-parse "$base")"
-    fetch 30
-    after="$(git -C "$root" rev-parse "$base")"
-    if [ "$before" = "$after" ]; then
-      echo "ai-kit main-write: push to $remote/$branch refused (offline, no rights or protected branch)." >&2
-      echo "ai-kit main-write: the commit is kept in the hidden worktree and will be pushed by the next main-write.sh call." >&2
-      return 2
-    fi
-    refresh
-    [ -n "${NEW_ID:-}" ] && renumber
+  ahead || return 0
+  wt push -q "$remote" "HEAD:refs/heads/$branch" 2>/dev/null && { fetch 10; return 0; }
+  local before after
+  before="$(git -C "$root" rev-parse "$base")"; fetch 30; after="$(git -C "$root" rev-parse "$base")"
+  if [ "$before" = "$after" ]; then
+    echo "ai-kit main-write: push to $remote/$branch refused (offline, no rights or protected branch)." >&2
+    echo "ai-kit main-write: the commit is kept in the hidden worktree and will be pushed by the next main-write.sh call." >&2
+    return 2
+  fi
+  wt reset -q --hard HEAD~1
+  refresh
+  return 3
+}
+
+# Opens a session: lock, up-to-date hidden worktree, commits left by an earlier call pushed.
+prepare() {
+  lock; fetch "${1:-30}"; setup; refresh
+  if [ -n "$remote" ] && ahead; then wt push -q "$remote" "HEAD:refs/heads/$branch" 2>/dev/null && fetch 10; fi
+  return 0
+}
+
+# run <op> [args]: the op reads the hidden worktree, writes and commits (or exits). If main moved
+# before the push, the op is replayed on the new main: numbers, counts and claims stay right.
+run() {
+  local i rc
+  for i in 1 2 3 4 5; do
+    "$@"
+    push; rc=$?
+    [ "$rc" -eq 3 ] || return "$rc"
   done
-  echo "ai-kit main-write: push failed 3 times, kept locally." >&2
+  echo "ai-kit main-write: $branch keeps moving, try again." >&2
   return 2
 }
 
@@ -133,30 +155,11 @@ next_number() {
   for d in $FOLDERS; do
     for f in "$WT/$SUB/$d"/[0-9][0-9][0-9]-*.md; do
       [ -f "$f" ] || continue
-      [ "$(basename "$f" .md)" = "${NEW_ID:-}" ] && continue
       n="$(basename "$f" | cut -c1-3 | sed 's/^0*//')"; n="${n:-0}"
       [ "$n" -gt "$max" ] && max="$n"
     done
   done
   printf '%03d' $((max + 1))
-}
-
-# After a rebase, another clone may have taken the same number: take the next free one.
-renumber() {
-  local num="${NEW_ID%%-*}" slug="${NEW_ID#*-}" d f clash=0 new
-  for d in $FOLDERS; do
-    for f in "$WT/$SUB/$d/$num"-*.md; do
-      [ -f "$f" ] && [ "$(basename "$f" .md)" != "$NEW_ID" ] && clash=1
-    done
-  done
-  [ "$clash" = 1 ] || return 0
-  new="$(next_number)-$slug"
-  wt mv "$SUB/to-evaluate/$NEW_ID.md" "$SUB/to-evaluate/$new.md" || die "cannot renumber $NEW_ID"
-  sed "1s/^# $num /# ${new%%-*} /" "$WT/$SUB/to-evaluate/$new.md" > "$WT/$SUB/to-evaluate/$new.md.tmp" \
-    && mv -f "$WT/$SUB/to-evaluate/$new.md.tmp" "$WT/$SUB/to-evaluate/$new.md"
-  wt add -A -- "$SUB" && wt commit -q --no-verify --amend -m "chore(agents): log friction $new" || die "cannot renumber $NEW_ID"
-  echo "ai-kit main-write: $NEW_ID renumbered $new (number taken meanwhile)" >&2
-  NEW_ID="$new"
 }
 
 find_record() {
@@ -259,30 +262,141 @@ close_record() {
   commit "chore(agents): friction $id $to ($3)"
 }
 
-# Closes the pending records whose skill or rule has reached the main branch.
+# ---- operations: each one reads the hidden worktree, writes and commits; run() pushes and replays.
+
+pending_fields() { # pending_fields <file>: sets kind, name, pr from a "pending: <kind> <name> <pr>" Result
+  local res
+  res="$(result_of "$1")"
+  kind=""; name=""; pr=""
+  case "$res" in "pending: "*) ;; *) return 1 ;; esac
+  read -r kind name pr <<EOF
+${res#pending: }
+EOF
+}
+
+# Closes a pending record once its skill or rule is on the main branch (nothing to do otherwise).
+op_accept_merged() { # op_accept_merged <id>
+  local f="$WT/$SUB/ready/$1.md" num="${1%%-*}"
+  [ -f "$f" ] && pending_fields "$f" || return 0
+  if [ "$kind" = skill ]; then
+    git -C "$root" cat-file -e "$base:.claude/skills/$name/SKILL.md" 2>/dev/null || return 0
+    close_record "$f" accepted "skill $name (PR $pr)"
+  elif [ "$kind" = rule ]; then
+    git -C "$root" show "$base:LEARNED-RULES.md" 2>/dev/null | grep -q "^## $num " || return 0
+    if [ "$(lang)" = fr ]; then close_record "$f" accepted "règle dans LEARNED-RULES.md (PR $pr)"
+    else close_record "$f" accepted "rule in LEARNED-RULES.md (PR $pr)"; fi
+  else return 0; fi
+  echo "ai-kit main-write: $1 accepted, its PR $pr is merged" >&2
+}
+
 close_merged() {
-  local f id res kind name pr num changed=0
+  local f
   for f in "$WT/$SUB/ready"/*.md; do
     [ -f "$f" ] || continue
-    res="$(result_of "$f")"
-    case "$res" in "pending: "*) ;; *) continue ;; esac
-    set -- ${res#pending: }
-    kind="${1:-}"; name="${2:-}"; pr="${3:-}"
-    id="$(basename "$f" .md)"; num="${id%%-*}"
-    if [ "$kind" = skill ]; then
-      git -C "$root" cat-file -e "$base:.claude/skills/$name/SKILL.md" 2>/dev/null || continue
-      close_record "$f" accepted "skill $name (PR $pr)"
-    elif [ "$kind" = rule ]; then
-      git -C "$root" show "$base:LEARNED-RULES.md" 2>/dev/null | grep -q "^## $num " || continue
-      if [ "$(lang)" = fr ]; then close_record "$f" accepted "règle dans LEARNED-RULES.md (PR $pr)"
-      else close_record "$f" accepted "rule in LEARNED-RULES.md (PR $pr)"; fi
-    else continue; fi
-    echo "ai-kit main-write: $id accepted, its PR $pr is merged" >&2
-    changed=1
+    run op_accept_merged "$(basename "$f" .md)" || true
   done
-  [ "$changed" = 1 ] && publish >/dev/null
-  return 0
 }
+
+op_new() { # op_new <slug> <type> <trigger> <problem> <expected> [example]
+  local num out
+  num="$(next_number)"; id="$num-$1"
+  mkdir -p "$WT/$SUB/to-evaluate"
+  out="$WT/$SUB/to-evaluate/$id.md"
+  template | NNN="$num" NAME="$1" DAY="$(today)" TYPE="$2" TRIG="$3" PROB="$4" EXP="$5" EX="${6:-}" awk '
+    function rep(s, k, v,   i) { while ((i = index(s, k)) > 0) s = substr(s, 1, i - 1) v substr(s, i + length(k)); return s }
+    function val(s, v,   i) { i = index(s, ":** "); return i ? substr(s, 1, i + 3) v : s }
+    /^- \*\*/ { item++ }
+    item == 1 && /^- \*\*/ { print val($0, ENVIRON["TYPE"]); next }
+    /\{\{QUOTE\}\}/ { if (ENVIRON["EX"] == "") next; print rep($0, "{{QUOTE}}", ENVIRON["EX"]); next }
+    /^- \*\*(Result|Résultat)/ { print val($0, "—"); next }
+    { s = $0
+      s = rep(s, "{{NNN}}", ENVIRON["NNN"]); s = rep(s, "{{SKILL_NAME}}", ENVIRON["NAME"])
+      s = rep(s, "{{YYYY-MM-DD}}", ENVIRON["DAY"]); s = rep(s, "{{SITUATION}}", ENVIRON["TRIG"])
+      s = rep(s, "{{WHAT_GOES_WRONG}}", ENVIRON["PROB"]); s = rep(s, "{{WHAT_IT_SHOULD_DO}}", ENVIRON["EXP"])
+      print s }' > "$out" || die "cannot write $out"
+  commit "chore(agents): log friction $id"
+}
+
+op_hit() { # op_hit <id>
+  local f tmp msg
+  f="$(find_record "$1")" || exit 1
+  id="$(basename "$f" .md)"
+  case "$f" in
+    */accepted/*) die "$id is accepted: its skill or rule did not prevent this friction; tell the user instead of logging it" ;;
+    */rejected/*) die "$id was rejected: do not log it again" ;;
+  esac
+  tmp="$f.tmp"
+  DAY="$(today)" awk '
+    /^- \*\*Occurrences/ && !done {
+      if (match($0, /:\*\* *[0-9]+/)) {
+        pre = substr($0, 1, RSTART + RLENGTH - 1); rest = substr($0, RSTART + RLENGTH)
+        num = pre; sub(/.*[^0-9]/, "", num); pre = substr(pre, 1, length(pre) - length(num))
+        n = num + 1
+        if (match(rest, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/))
+          rest = substr(rest, 1, RSTART - 1) ENVIRON["DAY"] substr(rest, RSTART + RLENGTH)
+        $0 = pre n rest; done = 1
+        print n > "/dev/stderr"
+      }
+    }
+    { print }' "$f" > "$tmp" 2> "$tmp.n" || die "cannot update $f"
+  count="$(cat "$tmp.n")"; rm -f "$tmp.n"
+  [ -n "$count" ] || { rm -f "$tmp"; die "no Occurrences line in $id"; }
+  mv -f "$tmp" "$f"
+  msg="chore(agents): log friction $id ($count occurrences)"
+  case "$f" in
+    */to-evaluate/*)
+      if [ "$count" -ge "$THRESHOLD" ]; then
+        mkdir -p "$WT/$SUB/ready"
+        wt mv "$SUB/to-evaluate/$id.md" "$SUB/ready/$id.md" 2>/dev/null \
+          || mv "$f" "$WT/$SUB/ready/$id.md" || die "cannot move $id to ready/"
+        msg="chore(agents): friction $id ready ($count occurrences)"
+      fi ;;
+  esac
+  commit "$msg"
+}
+
+op_pending() { # op_pending <id> <kind> <name> <pr>
+  local f
+  f="$(find_record "$1")" || exit 1
+  id="$(basename "$f" .md)"
+  case "$f" in */ready/*) ;; *) die "$id is not in ready/" ;; esac
+  set_result "$f" "pending: $2 $3 $4"
+  commit "chore(agents): friction $id pending ($2 $3, PR $4)"
+}
+
+op_close() { # op_close <id> accepted|rejected <result>
+  local f
+  f="$(find_record "$1")" || exit 1
+  id="$(basename "$f" .md)"
+  case "$f" in */accepted/*|*/rejected/*) die "$id is already closed" ;; esac
+  close_record "$f" "$2" "$3"
+}
+
+op_claim() { # op_claim <ticket>
+  local f who
+  f="$(find_ticket "$1")" || exit 1
+  t="$(basename "$f" .md)"
+  who="$(assignee_of "$f")"
+  if [ -n "$who" ]; then
+    [ "$who" = "$me" ] && { echo "ai-kit main-write: $t is already yours"; exit 0; }
+    die "$t is taken by $who"
+  fi
+  set_assignee "$f" "$me"
+  commit "chore(tickets): claim $t ($me)" "$TICKETS"
+}
+
+op_release() { # op_release <ticket>
+  local f who
+  f="$(find_ticket "$1")" || exit 1
+  t="$(basename "$f" .md)"
+  who="$(assignee_of "$f")"
+  [ -n "$who" ] || die "$t is not claimed"
+  [ "$who" = "$me" ] || die "$t is claimed by $who, not by you"
+  set_assignee "$f" "-"
+  commit "chore(tickets): release $t" "$TICKETS"
+}
+
+need_name() { me="$(git -C "$root" config user.name)"; [ -n "$me" ] || die "git config user.name is empty: set it first"; }
 
 cmd="${1:-}"; [ $# -gt 0 ] && shift
 case "$cmd" in
@@ -291,10 +405,7 @@ case "$cmd" in
     for a in "$@"; do
       case "$a" in --fetch) do_fetch=1 ;; ready|to-evaluate|accepted|rejected|active|all) folder="$a" ;; *) die "list: unknown argument $a" ;; esac
     done
-    lock
-    [ "$do_fetch" = 1 ] && fetch 5
-    setup; refresh
-    [ "$do_fetch" = 1 ] && publish >/dev/null 2>&1
+    if [ "$do_fetch" = 1 ]; then prepare 5; else lock; setup; refresh; fi
     close_merged 2>/dev/null
     if [ "$folder" = all ]; then
       for d in $FOLDERS; do
@@ -306,11 +417,7 @@ case "$cmd" in
     for d in $folder; do
       for f in "$WT/$SUB/$d"/*.md; do
         [ -f "$f" ] || continue
-        res="$(result_of "$f")"
-        case "$res" in
-          "pending: "*) set -- ${res#pending: }; echo "$(basename "$f" .md) (PR ${3:-?} pending)" ;;
-          *) basename "$f" .md ;;
-        esac
+        if pending_fields "$f"; then echo "$(basename "$f" .md) (PR ${pr:-?} pending)"; else basename "$f" .md; fi
       done
     done | sort | paste -sd, - | sed 's/,/, /g'
     ;;
@@ -319,71 +426,17 @@ case "$cmd" in
     lock; setup; find_record "$1"
     ;;
   sync)
-    lock; fetch 30; setup; refresh; publish
+    prepare; push
     ;;
   new)
     [ $# -ge 5 ] || die "usage: new <slug> <type> <trigger> <problem> <expected> [example]"
-    slug="$1"
-    case "$slug" in *[!a-z0-9-]*|-*|"") die "slug must be lowercase letters, digits and hyphens" ;; esac
-    lock; fetch 30; setup; refresh
-    num="$(next_number)"
-    id="$num-$slug"
-    mkdir -p "$WT/$SUB/to-evaluate"
-    out="$WT/$SUB/to-evaluate/$id.md"
-    template | NNN="$num" NAME="$slug" DAY="$(today)" TYPE="$2" TRIG="$3" PROB="$4" EXP="$5" EX="${6:-}" awk '
-      function rep(s, k, v,   i) { while ((i = index(s, k)) > 0) s = substr(s, 1, i - 1) v substr(s, i + length(k)); return s }
-      function val(s, v,   i) { i = index(s, ":** "); return i ? substr(s, 1, i + 3) v : s }
-      /^- \*\*/ { item++ }
-      item == 1 && /^- \*\*/ { print val($0, ENVIRON["TYPE"]); next }
-      /\{\{QUOTE\}\}/ { if (ENVIRON["EX"] == "") next; print rep($0, "{{QUOTE}}", ENVIRON["EX"]); next }
-      /^- \*\*(Result|Résultat)/ { print val($0, "—"); next }
-      { s = $0
-        s = rep(s, "{{NNN}}", ENVIRON["NNN"]); s = rep(s, "{{SKILL_NAME}}", ENVIRON["NAME"])
-        s = rep(s, "{{YYYY-MM-DD}}", ENVIRON["DAY"]); s = rep(s, "{{SITUATION}}", ENVIRON["TRIG"])
-        s = rep(s, "{{WHAT_GOES_WRONG}}", ENVIRON["PROB"]); s = rep(s, "{{WHAT_IT_SHOULD_DO}}", ENVIRON["EXP"])
-        print s }' > "$out" || die "cannot write $out"
-    commit "chore(agents): log friction $id"
-    NEW_ID="$id"; publish; rc=$?
-    echo "ai-kit main-write: $NEW_ID created (1 occurrence)"; exit "$rc"
+    case "$1" in *[!a-z0-9-]*|-*|"") die "slug must be lowercase letters, digits and hyphens" ;; esac
+    prepare; run op_new "$@"; rc=$?
+    echo "ai-kit main-write: $id created (1 occurrence)"; exit "$rc"
     ;;
   hit)
     [ $# -eq 1 ] || die "usage: hit <id>"
-    lock; fetch 30; setup; refresh
-    f="$(find_record "$1")" || exit 1
-    id="$(basename "$f" .md)"
-    case "$f" in
-      */accepted/*) die "$id is accepted: its skill or rule did not prevent this friction; tell the user instead of logging it" ;;
-      */rejected/*) die "$id was rejected: do not log it again" ;;
-    esac
-    tmp="$f.tmp"
-    DAY="$(today)" awk '
-      /^- \*\*Occurrences/ && !done {
-        if (match($0, /:\*\* *[0-9]+/)) {
-          pre = substr($0, 1, RSTART + RLENGTH - 1); rest = substr($0, RSTART + RLENGTH)
-          num = pre; sub(/.*[^0-9]/, "", num); pre = substr(pre, 1, length(pre) - length(num))
-          n = num + 1
-          if (match(rest, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/))
-            rest = substr(rest, 1, RSTART - 1) ENVIRON["DAY"] substr(rest, RSTART + RLENGTH)
-          $0 = pre n rest; done = 1
-          print n > "/dev/stderr"
-        }
-      }
-      { print }' "$f" > "$tmp" 2> "$tmp.n" || die "cannot update $f"
-    count="$(cat "$tmp.n")"; rm -f "$tmp.n"
-    [ -n "$count" ] || { rm -f "$tmp"; die "no Occurrences line in $id"; }
-    mv -f "$tmp" "$f"
-    msg="chore(agents): log friction $id ($count occurrences)"
-    case "$f" in
-      */to-evaluate/*)
-        if [ "$count" -ge "$THRESHOLD" ]; then
-          mkdir -p "$WT/$SUB/ready"
-          git -C "$WT" mv "$SUB/to-evaluate/$id.md" "$SUB/ready/$id.md" 2>/dev/null \
-            || mv "$f" "$WT/$SUB/ready/$id.md" || die "cannot move $id to ready/"
-          msg="chore(agents): friction $id ready ($count occurrences)"
-        fi ;;
-    esac
-    commit "$msg"
-    publish; rc=$?
+    prepare; run op_hit "$1"; rc=$?
     echo "ai-kit main-write: $id at $count occurrence(s)$( [ "$count" -ge "$THRESHOLD" ] && echo ", ready for learn-skill")"; exit "$rc"
     ;;
   pending)
@@ -391,78 +444,37 @@ case "$cmd" in
     case "$2" in skill|rule) ;; *) die "pending: kind must be skill or rule" ;; esac
     case "$3" in *[!a-z0-9-]*|"") die "pending: bad name $3" ;; esac
     pr="#${4#\#}"
-    lock; fetch 30; setup; refresh
-    f="$(find_record "$1")" || exit 1
-    id="$(basename "$f" .md)"
-    case "$f" in */ready/*) ;; *) die "$id is not in ready/" ;; esac
-    set_result "$f" "pending: $2 $3 $pr"
-    commit "chore(agents): friction $id pending ($2 $3, PR $pr)"
-    publish; rc=$?
+    case "$pr" in "#"|"#"*[!0-9]*) die "pending: bad PR number $4" ;; esac
+    prepare; run op_pending "$1" "$2" "$3" "$pr"; rc=$?
     echo "ai-kit main-write: $id waits for PR $pr; closed by itself once merged"; exit "$rc"
+    ;;
+  close)
+    [ $# -eq 3 ] || die "usage: close <id> accepted|rejected <result>"
+    case "$2" in accepted|rejected) ;; *) die "close: accepted or rejected" ;; esac
+    prepare; run op_close "$1" "$2" "$3"; rc=$?
+    echo "ai-kit main-write: $id $2 ($3)"; exit "$rc"
     ;;
   claim)
     [ $# -eq 1 ] || die "usage: claim <ticket>"
-    me="$(git -C "$root" config user.name)"
-    [ -n "$me" ] || die "git config user.name is empty: set it first"
-    lock; fetch 30; setup; refresh; publish >/dev/null 2>&1
-    for i in 1 2 3; do
-      f="$(find_ticket "$1")" || exit 1
-      t="$(basename "$f" .md)"
-      who="$(assignee_of "$f")"
-      if [ -n "$who" ]; then
-        [ "$who" = "$me" ] && { echo "ai-kit main-write: $t is already yours"; exit 0; }
-        die "$t is taken by $who"
-      fi
-      set_assignee "$f" "$me"
-      commit "chore(tickets): claim $t ($me)" "$TICKETS"
-      if [ -z "$remote" ]; then publish || exit 1; echo "ai-kit main-write: $t claimed by $me"; exit 0; fi
-      if wt push -q "$remote" "HEAD:refs/heads/$branch" 2>/dev/null; then
-        fetch 10; echo "ai-kit main-write: $t claimed by $me"; exit 0
-      fi
-      wt reset -q --hard HEAD~1
-      before="$(git -C "$root" rev-parse "$base")"; fetch 30; after="$(git -C "$root" rev-parse "$base")"
-      [ "$before" = "$after" ] && die "push to $remote/$branch refused (offline, no rights or protected branch): $t not claimed"
-      refresh
-    done
-    die "could not claim $1 (main keeps moving), try again"
+    need_name; prepare; run op_claim "$1" || die "$t not claimed: the claim did not reach $branch (see above)"
+    echo "ai-kit main-write: $t claimed by $me"
     ;;
   release)
     [ $# -eq 1 ] || die "usage: release <ticket>"
-    me="$(git -C "$root" config user.name)"
-    lock; fetch 30; setup; refresh
-    f="$(find_ticket "$1")" || exit 1
-    t="$(basename "$f" .md)"
-    who="$(assignee_of "$f")"
-    [ -n "$who" ] || die "$t is not claimed"
-    [ "$who" = "$me" ] || die "$t is claimed by $who, not by you"
-    set_assignee "$f" "-"
-    commit "chore(tickets): release $t" "$TICKETS"
-    publish; rc=$?
+    need_name; prepare; run op_release "$1"; rc=$?
     echo "ai-kit main-write: $t released"; exit "$rc"
     ;;
   tickets)
     own=0
     for a in "$@"; do case "$a" in --own) own=1 ;; *) die "tickets: unknown argument $a" ;; esac; done
-    me="$(git -C "$root" config user.name)"
-    [ "$own" = 1 ] && [ -z "$me" ] && die "git config user.name is empty: set it first"
-    lock; fetch 10; setup; refresh
+    [ "$own" = 1 ] && need_name
+    prepare 10
     for f in "$WT/$TICKETS"/*.md; do
       [ -f "$f" ] || continue
       who="$(assignee_of "$f")"
       [ "$own" = 1 ] && [ "$who" != "$me" ] && continue
       echo "$(basename "$f" .md): ${who:--}"
     done
-    ;;
-  close)
-    [ $# -eq 3 ] || die "usage: close <id> accepted|rejected <result>"
-    case "$2" in accepted|rejected) ;; *) die "close: accepted or rejected" ;; esac
-    lock; fetch 30; setup; refresh
-    f="$(find_record "$1")" || exit 1
-    id="$(basename "$f" .md)"
-    case "$f" in */accepted/*|*/rejected/*) die "$id is already closed" ;; esac
-    close_record "$f" "$2" "$3"
-    publish; rc=$?
-    echo "ai-kit main-write: $id $2 ($3)"; exit "$rc"
     ;;
   *)
     sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'

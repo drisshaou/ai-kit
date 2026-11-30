@@ -116,6 +116,34 @@ EOF
   ok  "push race retried" "$M" new race-a Failure t p e
   rm -f "$P/.git/hooks/pre-push"
   ok  "clashing number renumbered" sh -c "'$M' list to-evaluate | grep -q '003-race-b' && '$M' list to-evaluate | grep -q '004-race-a'"
+  # Same record changed by both clones: replayed, both counted, never stuck.
+  git -C "$TMP/mw/b" config user.name B
+  cat > "$P/.git/hooks/pre-push" <<EOF
+#!/bin/sh
+[ -f "$TMP/mw/raced2" ] && exit 0; touch "$TMP/mw/raced2"
+( unset \$(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p'); cd "$TMP/mw/b" && "$M" hit 003 ) >/dev/null 2>&1
+exit 0
+EOF
+  chmod +x "$P/.git/hooks/pre-push"
+  ok  "concurrent hits on the same record replayed" "$M" hit 003
+  rm -f "$P/.git/hooks/pre-push"
+  ok  "both concurrent hits counted" sh -c "'$M' list ready | grep -q '003-race-b'"
+  cat > "$P/.git/hooks/pre-push" <<EOF
+#!/bin/sh
+[ -f "$TMP/mw/raced3" ] && exit 0; touch "$TMP/mw/raced3"
+( unset \$(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p'); cd "$TMP/mw/b" && "$M" hit 004 ) >/dev/null 2>&1
+exit 0
+EOF
+  chmod +x "$P/.git/hooks/pre-push"
+  ok  "close while another clone hits: replayed" "$M" close 004 rejected "dropped (test)"
+  rm -f "$P/.git/hooks/pre-push"
+  ok  "next calls not blocked after a conflict" "$M" list all
+  # An unpushed local commit that conflicts with main (e.g. left by an offline call) is dropped.
+  ( cd "$P/.git/ai-kit-agents" && f="$(ls docs/skill-backlog/*/003-*.md)" && echo local >> "$f" && git commit -qam "local only" )
+  ( cd "$TMP/mw/b" && "$M" sync >/dev/null 2>&1; f="$(ls .git/ai-kit-agents/docs/skill-backlog/*/003-*.md)"; echo remote >> "$f"
+    git -C .git/ai-kit-agents commit -qam "remote change" && git -C .git/ai-kit-agents push -q origin HEAD:main 2>/dev/null )
+  ok  "conflicting unpushed commit dropped instead of blocking" sh -c "'$M' list ready --fetch && '$M' list all"
+  ok  "main kept the other clone's change" sh -c "git -C '$P.git' show main:\$(git -C '$P.git' ls-tree -r --name-only main | grep 003-) | grep -q remote"
   printf '#!/bin/sh\nexit 1\n' > "$P.git/hooks/pre-receive"; chmod +x "$P.git/hooks/pre-receive"
   ko  "protected main reported" "$M" hit 003
   rm -f "$P.git/hooks/pre-receive"
