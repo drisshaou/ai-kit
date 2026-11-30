@@ -16,5 +16,5 @@ Read `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTI
    - **Other features:** `NN` = 2-digit number = highest existing number in `docs/specs/` + 1, starting at `01` (`00` is reserved for the base).
    - `<slug>`: the feature name in kebab-case, lowercase, no accents or spaces (e.g. "OAuth Authentication" → `oauth-authentication`).
    - Tell me the chosen name before writing.
-3. **Writing:** once I have answered, create the spec strictly following `SPEC.tpl.md` (in `~/.claude/templates/en/`).
+3. **Writing:** once I have answered, create the spec strictly following `.claude/templates/SPEC.tpl.md`.
 4. Do not write any code. Ask me to validate the spec.

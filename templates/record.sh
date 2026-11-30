@@ -184,8 +184,11 @@ skeleton() {
 }
 
 template() {
-  local t="$HOME/.claude/templates/$(lang)/SKILL-RECORD.tpl.md"
-  if [ -f "$t" ]; then cat "$t"; else skeleton; fi
+  local t
+  for t in "$root/.claude/templates/SKILL-RECORD.tpl.md" "$HOME/.claude/templates/$(lang)/SKILL-RECORD.tpl.md"; do
+    [ -f "$t" ] && { cat "$t"; return; }
+  done
+  skeleton
 }
 
 commit() { wt add -A -- "$SUB" && wt commit -q --no-verify -m "$1" -- "$SUB" || die "commit failed"; }

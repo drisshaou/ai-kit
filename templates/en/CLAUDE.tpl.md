@@ -4,7 +4,7 @@ You are my co-developer on this project. "I", "me" and "my approval" mean the pe
 
 ## 1. Session Start
 Before any work, read this file, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, containers, folders, commands) and `docs/TESTING.md`.
-- **Templates language:** `en` (`~/.claude/templates/en/`)
+- **Templates language:** `en` (copies in `.claude/templates/`: SPEC, TICKET, ADR, SKILL, SKILL-RECORD)
 - **Learned rules:** @LEARNED-RULES.md (added by `learn-skill`; they apply like this file)
 - **Kit files:** `AGENTS.md` (pointer for Codex), `docs/specs/`, `docs/tickets/`, `docs/adr/`, `docs/drafts/`
 
@@ -71,4 +71,4 @@ Before presenting work or proposing a commit, report each item as Pass / Fail / 
 
 ## Off-Limits
 - **Do not touch without approval:** {{CRITICAL_ZONES}}
-- Validated architecture choices go in `docs/adr/`.
+- Validated architecture choices go in `docs/adr/`, following `.claude/templates/ADR.tpl.md`.

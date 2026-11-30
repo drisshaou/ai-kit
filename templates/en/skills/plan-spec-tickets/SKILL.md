@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Read this spec, `CLAUDE.md`, `docs/DEVELOPMENT.md` and `docs/TESTING.md`. Leave each ticket's Assignee empty (`-`): `implement-ticket` fills it.
 
-Split the spec into atomic tickets (1 ticket = 1 PR = 1 session) following `TICKET.tpl.md` (in `~/.claude/templates/en/`).
+Split the spec into atomic tickets (1 ticket = 1 PR = 1 session) following `.claude/templates/TICKET.tpl.md`.
 
 - **Name of each ticket:** `docs/tickets/<spec NN>-<ticket NN>-<slug>.md` (e.g. spec `01-authentication.md` → `01-01-login-endpoint.md`, `01-02-logout-endpoint.md`).
 - **Ticket order:** split and order the tickets so that each one, once merged, leaves `main` working (build and tests pass). If a ticket cannot do so on its own, flag it in the table.

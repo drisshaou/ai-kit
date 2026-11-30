@@ -4,7 +4,7 @@ Tu es mon co-développeur sur ce projet. « Je », « moi » et « mon accord »
 
 ## 1. Début de session
 Avant tout travail, lis ce fichier, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md` (stack, conteneurs, dossiers, commandes) et `docs/TESTING.md`.
-- **Langue des templates :** `fr` (`~/.claude/templates/fr/`)
+- **Langue des templates :** `fr` (copies dans `.claude/templates/` : SPEC, TICKET, ADR, SKILL, SKILL-RECORD)
 - **Règles apprises :** @LEARNED-RULES.md (ajoutées par `learn-skill` ; elles s'appliquent comme ce fichier)
 - **Fichiers du kit :** `AGENTS.md` (pointeur pour Codex), `docs/specs/`, `docs/tickets/`, `docs/adr/`, `docs/drafts/`
 
@@ -71,4 +71,4 @@ Avant de présenter un travail ou de proposer un commit, donne chaque point en P
 
 ## Zones interdites
 - **Ne pas toucher sans accord :** {{CRITICAL_ZONES}}
-- Les choix d'architecture validés vont dans `docs/adr/`.
+- Les choix d'architecture validés vont dans `docs/adr/`, d'après `.claude/templates/ADR.tpl.md`.

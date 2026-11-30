@@ -132,7 +132,7 @@ Four ideas to keep in mind:
 
 ## 3. How templates are used
 
-A template is never run: the agent copies it into your project, replacing the `{{placeholders}}`, when a skill asks it to. The `.md` templates and the skills come from the project-language folder (`templates/en/` or `templates/fr/`); the technical files are shared. If the file already exists, the agent proposes the changes instead of overwriting. Changing a template only affects files created afterwards.
+A template is never run: the agent copies it into your project, replacing the `{{placeholders}}`, when a skill asks it to. The `.md` templates and the skills come from the project-language folder (`templates/en/` or `templates/fr/`); the technical files are shared. If the file already exists, the agent proposes the changes instead of overwriting. Changing a template only affects files created afterwards. The templates used after setup (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) are copied into the project's `.claude/templates/`: the skills read them there, so a teammate without the kit gets the same formats.
 
 | Template | File created in the project | By which skill | When |
 | --- | --- | --- | --- |

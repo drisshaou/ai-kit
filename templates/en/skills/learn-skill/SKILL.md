@@ -11,7 +11,7 @@ Analyze the current session (the mistake, the fix or the complex procedure encou
 In this skill, `CHECK` means the verification script copied into the project:
 `.claude/skills/learn-skill/scripts/check-skill.sh` (run from the repository root).
 `R` means `.claude/skills/learn-skill/scripts/record.sh`: it reads and closes records directly on main.
-`KIT` means the kit folder: `KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`.
+`KIT` means the kit folder, only if the kit is installed: `KIT=""; [ -L ~/.claude/skills/init-project ] && KIT="$(dirname "$(dirname "$(readlink ~/.claude/skills/init-project)")")"`. If `KIT` is empty, skip every kit path: no global skill is possible.
 
 ## Step 1: Diagnosis & choice of medium
 - **Rule in `LEARNED-RULES.md`**: short permanent rule (1-2 lines) for the whole project, under a heading `## NNN — <slug>` (number of the record you started from) or `## <slug>` without a record. `CLAUDE.md` loads it, and Codex reads it through `AGENTS.md`.
@@ -21,12 +21,12 @@ In this skill, `CHECK` means the verification script copied into the project:
 - **Project (default)**: `.claude/skills/<name>/SKILL.md` at the repository root, with the Codex link `.agents/skills/<name>`.
 - **Global (only if I explicitly ask)**: `$KIT/skills/<name>/SKILL.md` (in the kit), with one link in `~/.claude/skills/<name>` and one in `~/.agents/skills/<name>`.
 
-**Free name (mandatory, whatever the scope)**: `ls -d .claude/skills/<name> ~/.claude/skills/<name> ~/.agents/skills/<name> "$KIT/skills/<name>" ~/.claude/templates/*/skills/<name> 2>/dev/null` must print nothing. Otherwise the name is taken (project skill, personal skill, kit or workflow skill): propose another one.
+**Free name (mandatory, whatever the scope)**: `ls -d .claude/skills/<name> ~/.claude/skills/<name> ~/.agents/skills/<name> ${KIT:+"$KIT/skills/<name>"} ~/.claude/templates/en/skills/<name> ~/.claude/templates/fr/skills/<name> 2>/dev/null` must print nothing. Otherwise the name is taken (project skill, personal skill, kit or workflow skill): propose another one.
 
 **Before a global skill**, check that it cites nothing specific to the project: language, framework, tool, dependency, path, command or file name of the project. If it does, **do not make it global**: list the items found and propose the project scope. It only becomes global if I confirm after seeing this list.
 
 ## Step 3: Writing with Claude Code / Codex parity
-Write the skill in English (project language), following `~/.claude/templates/en/SKILL.tpl.md`. The `name` must match the folder name. Writing style: short complete sentences, no filler; keep frontmatter, commands, paths and code blocks verbatim (same style for a `LEARNED-RULES.md` rule).
+Write the skill in English (project language), following `.claude/templates/SKILL.tpl.md`. The `name` must match the folder name. Writing style: short complete sentences, no filler; keep frontmatter, commands, paths and code blocks verbatim (same style for a `LEARNED-RULES.md` rule).
 
 Any mention specific to one of the two agents must give the other's equivalent:
 
