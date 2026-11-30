@@ -36,7 +36,7 @@ Run it again after manually adding a global skill to the kit. `learn-skill` crea
 - **`.env`**: on the Claude side, reading and editing are blocked by `settings.json` (`.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`, at the project root and in every subfolder; `.env.example` stays accessible). These rules also apply to the commands Claude recognizes (`cat`, `head`, `tail`…). On the Codex side, the rules block `cat`, `head`, `tail`, `less`, `more` and `bat` on these files at the root (`.env` or `./.env`), but neither those in subfolders nor its native file reading: the ban is therefore also written in `AGENTS.md`. A refusal shows in the session, and the agent must report it to you.
 - **Containers**: `init-project` detects `Dockerfile`, Compose files and `.devcontainer/`, and always asks whether the project uses containers and where tests and lint run. Commands are then written as they are really run (e.g. `docker compose exec api npm test`). Both agents are forbidden `docker system prune`, `docker volume rm`/`prune` and `docker compose down -v`/`--volumes`, which delete data; an option placed before `-v` still gets through.
 - **Line budgets** (warning, never blocking): `CLAUDE.tpl.md` ≤ 100 and `AGENTS.tpl.md` ≤ 45 (checked at commit time in the kit), each `SKILL.md` ≤ 80, and a project's `CLAUDE.md` + `LEARNED-RULES.md` ≤ 150 together (checked at the start of each session; nothing shows when within the limit).
-- **Copied skills and templates**: an improvement of the kit's skills or of the templates copied in `.claude/templates/` does not reach already initialized projects. The affected files must be copied again into those projects.
+- **Copied skills and templates**: an improvement of the kit does not reach already initialized projects by itself. Running `~/.claude/templates/init-files.sh <lang>` again in a project replaces the kit scripts and adds the new skills and templates; skills and templates already in the project are kept, so their improvements must be copied by hand.
 - Codex rules are experimental and only apply to commands run outside the sandbox, in a trusted project. To test a command: `codex execpolicy check --pretty --rules .codex/rules/default.rules -- rm -rf build`.
 - Codex asks to approve a project's hooks once (`/hooks` in Codex). A reported bug prevents `SessionStart` hooks from running in the Codex Desktop app; the CLI is not affected.
 - `disable-model-invocation` is a Claude Code setting. On the Codex side, each skill's description ("use only when the user explicitly asks") is what prevents automatic triggering.
@@ -61,14 +61,17 @@ ai-kit/
 │   └── init-project/            # the kit's only global skill, bilingual
 └── templates/
     ├── check-skill.sh           # deterministic skill checks (copied into each project)
-    ├── main-write.sh                # skill-backlog records, pushed to main (copied into each project)
+    ├── main-write.sh            # records and ticket claims, pushed to main (copied into each project)
+    ├── sync-agents.sh           # brings main's skills and rules into a branch (copied into each project)
+    ├── session-start.sh         # what both session hooks print (copied into each project)
+    ├── init-files.sh            # copies the kit files into a project (run by init-project)
     ├── settings.tpl.json        # .claude/settings.json (permissions + SessionStart hook)
     ├── codex-hooks.tpl.json     # .codex/hooks.json (SessionStart hook)
     ├── codex-rules.tpl.rules    # .codex/rules/default.rules (forbidden commands)
     ├── pre-commit.tpl.sh        # the project's .githooks/pre-commit (calls pre-commit-check.sh)
     ├── pre-commit-check.sh      # the kit checks before a commit, called by any hook tool
     ├── en/                      # CLAUDE, LEARNED-RULES, AGENTS, ROADMAP, BACKLOG, CHANGELOG, DEVELOPMENT, TESTING, SPEC, TICKET, ADR, SKILL, SKILL-RECORD
-    │   └── skills/              # write-feature-spec, plan-spec-tickets, implement-ticket, prepare-pr, learn-skill
+    │   └── skills/              # the 8 workflow skills
     └── fr/                      # same files, in French
         └── skills/
 ```

@@ -246,6 +246,24 @@ t_hooks() {
   cd "$TMP" || return
 }
 
+# ---------------------------------------------------------------- init-files.sh
+t_initfiles() {
+  local P="$TMP/if/p" S=.claude/skills/learn-skill/scripts n
+  mkdir -p "$TMP/if"; git init -q "$P"; cd "$P" || return
+  ok  "init-files fr runs and validates" "$TPL/init-files.sh" fr
+  n="$(ls "$TPL/fr/skills" | wc -l | tr -d ' ')"
+  ok  "every workflow skill copied and linked" test "$(ls .claude/skills | wc -l | tr -d ' ')" = "$n" -a "$(ls .agents/skills | wc -l | tr -d ' ')" = "$n"
+  ok  "skills pass check with their links" .claude/skills/learn-skill/scripts/check-skill.sh check .claude/skills --agents .agents/skills
+  ok  "kit scripts executable" sh -c "for f in check-skill main-write pre-commit-check sync-agents session-start; do test -x $S/\$f.sh || exit 1; done"
+  ok  "templates copied in the project language" grep -q "Assigné à" .claude/templates/TICKET.tpl.md
+  ok  "docs folders with .gitkeep" test -f docs/skill-backlog/rejected/.gitkeep -a -f docs/drafts/.gitkeep
+  echo "# mine" >> .claude/skills/prepare-pr/SKILL.md; echo old > $S/main-write.sh
+  ok  "rerun keeps an existing skill" sh -c "'$TPL/init-files.sh' fr >/dev/null; grep -q '# mine' .claude/skills/prepare-pr/SKILL.md"
+  ok  "rerun updates the kit scripts" cmp -s "$TPL/main-write.sh" $S/main-write.sh
+  ko  "unknown language refused" "$TPL/init-files.sh" de
+  cd "$TMP" || return
+}
+
 # ---------------------------------------------------------------- sync-agents.sh
 t_sync() {
   local Y="$TPL/sync-agents.sh" P="$TMP/sy/p" O="$TMP/sy/other"
@@ -294,6 +312,7 @@ run_group pre-commit t_precommit
 run_group install t_install
 run_group hooks t_hooks
 run_group sync t_sync
+run_group init-files t_initfiles
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
