@@ -17,7 +17,11 @@ call="/learn-skill"; [ "$agent" = codex ] && call="\$learn-skill"
 "$dir/check-skill.sh" budget "$root/CLAUDE.md" 150 "$root/LEARNED-RULES.md" 2>/dev/null
 
 if [ -x "$dir/main-write.sh" ]; then
-  list="$(cd "$root" && "$dir/main-write.sh" list ready --fetch 2>/dev/null)"
+  err="$(mktemp 2>/dev/null || echo "/tmp/ai-kit-session.$$")"
+  list="$(cd "$root" && "$dir/main-write.sh" list ready --fetch 2>"$err")"
+  # Routine messages stay quiet; changes dropped or not pushed must reach the agent.
+  grep -E 'dropped|kept in|refused|keeps moving' "$err" 2>/dev/null | sed 's/^ai-kit main-write:/ai-kit: WARNING/'
+  rm -f "$err"
   ready="$(printf '%s' "$list" | tr ',' '\n' | sed 's/^ *//' | grep -v ' pending)$' | paste -sd, - | sed 's/,/, /g')"
   waiting="$(printf '%s' "$list" | tr ',' '\n' | sed 's/^ *//' | grep ' pending)$' | paste -sd, - | sed 's/,/, /g')"
   [ -n "$ready" ] && echo "ai-kit: skill records ready: $ready -> suggest $call at the end of the task"

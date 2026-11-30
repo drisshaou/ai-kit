@@ -144,6 +144,7 @@ EOF
     git -C .git/ai-kit-agents commit -qam "remote change" && git -C .git/ai-kit-agents push -q origin HEAD:main 2>/dev/null )
   ok  "conflicting unpushed commit dropped instead of blocking" sh -c "'$M' list ready --fetch && '$M' list all"
   ok  "main kept the other clone's change" sh -c "git -C '$P.git' show main:\$(git -C '$P.git' ls-tree -r --name-only main | grep 003-) | grep -q remote"
+  ok  "dropped local commit kept under refs/ai-kit/dropped/" sh -c "git for-each-ref --format='%(refname)' refs/ai-kit/dropped/ | head -n1 | xargs git log -1 --format=%s | grep -qx 'local only'"
   printf '#!/bin/sh\nexit 1\n' > "$P.git/hooks/pre-receive"; chmod +x "$P.git/hooks/pre-receive"
   ko  "protected main reported" "$M" hit 003
   rm -f "$P.git/hooks/pre-receive"
@@ -205,6 +206,13 @@ t_precommit() {
   echo r > docs/skill-backlog/to-evaluate/010-hand.md; git add -A
   ko  "Husky-style hook calling the check blocks the record" git commit -qm rec2
   ok  "Husky-style hook ran its own command" test -s "$TMP/pc/ran"
+  git restore --staged docs/skill-backlog; rm -f docs/skill-backlog/to-evaluate/010-hand.md
+  skill .claude/skills staged --- "name: staged" "description:" --- "# x"
+  ln -s ../../.claude/skills/staged .agents/skills/staged; git add -A
+  sed -i.bak 's/^description:$/description: Fixed only in the working tree./' .claude/skills/staged/SKILL.md; rm -f .claude/skills/staged/SKILL.md.bak
+  ko  "checks the staged content, not the working tree" git commit -qm staged
+  git add -A; sed -i.bak 's/^description: .*/description:/' .claude/skills/staged/SKILL.md; rm -f .claude/skills/staged/SKILL.md.bak
+  ok  "an unstaged draft does not block a good commit" git commit -qm "staged ok"
   cd "$TMP" || return
 }
 
@@ -244,6 +252,42 @@ t_hooks() {
   out="$(CLAUDE_PROJECT_DIR="$P" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
   ok  "record with an open PR not suggested" sh -c "printf '%s' '$out' | grep -q 'waiting for their PR: 001-rebuild' && ! printf '%s' '$out' | grep -q 'records ready'"
   ok  "silent hook when nothing to say" test -z "$(cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP/none" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  # A local change dropped by main-write.sh must reach the agent, not be hidden by the hook.
+  ( cd "$P/.git/ai-kit-agents" && echo local >> docs/skill-backlog/ready/001-rebuild.md && git commit -qam "local only" )
+  git clone -q "$P.git" "$TMP/hk/b" 2>/dev/null
+  ( cd "$TMP/hk/b" && f=docs/skill-backlog/ready/001-rebuild.md && echo remote >> "$f" && git commit -qam remote && git push -q origin main 2>/dev/null )
+  out="$(cd "$P" && CLAUDE_PROJECT_DIR="$P" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  ok  "hook shows a dropped local change" sh -c "printf '%s' '$out' | grep -q 'dropped'"
+  cd "$TMP" || return
+}
+
+# ---------------------------------------------------------------- residual risks
+t_residual() {
+  local M="$TPL/main-write.sh" P="$TMP/rr/a" W
+  mkdir -p "$TMP/rr"; new_project "$P" remote; cd "$P" || return
+  "$M" new one Loop t p e >/dev/null 2>&1; "$M" hit 001 >/dev/null 2>&1; "$M" hit 001 >/dev/null 2>&1
+  "$M" pending 001 skill none-yet 1 >/dev/null 2>&1
+  W="$P/.git/ai-kit-agents"
+  # An unpushed commit, then a race at the next push: a replay with no new commit must keep it.
+  ( cd "$W" && echo kept >> docs/skill-backlog/ready/001-one.md && git commit -qam "pending local" )
+  git clone -q "$P.git" "$TMP/rr/b" 2>/dev/null
+  cat > "$P/.git/hooks/pre-push" <<EOF
+#!/bin/sh
+[ -f "$TMP/rr/raced" ] && exit 0; touch "$TMP/rr/raced"
+( unset \$(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p'); cd "$TMP/rr/b" && "$M" new other Loop t p e ) >/dev/null 2>&1
+exit 0
+EOF
+  chmod +x "$P/.git/hooks/pre-push"
+  "$M" list ready --fetch >/dev/null 2>&1
+  rm -f "$P/.git/hooks/pre-push"
+  ok  "replay with no new commit keeps an unpushed commit" sh -c "git -C '$P.git' log --format=%s main | grep -qx 'pending local'"
+  # Numbers beyond 999.
+  ( cd "$W" && printf '# 999\n\n- **Occurrences:** 1\n- **Result:** —\n' > docs/skill-backlog/to-evaluate/999-last.md && git add -A && git commit -qm n999 && git push -q origin HEAD:main 2>/dev/null )
+  "$M" new big Loop t p e >/dev/null 2>&1; "$M" new bigger Loop t p e >/dev/null 2>&1
+  ok  "numbers go on after 999" sh -c "'$M' list to-evaluate | grep -q '1000-big' && '$M' list to-evaluate | grep -q '1001-bigger'"
+  # A lock left by a dead process.
+  mkdir "$P/.git/ai-kit-agents.lock"; echo 999999 > "$P/.git/ai-kit-agents.lock/pid"
+  ok  "lock of a dead process removed" "$M" list all
   cd "$TMP" || return
 }
 
@@ -253,6 +297,7 @@ t_initfiles() {
   mkdir -p "$TMP/if"; git init -q "$P"; cd "$P" || return
   ok  "init-files fr runs and validates" "$TPL/init-files.sh" fr
   n="$(ls "$TPL/fr/skills" | wc -l | tr -d ' ')"
+  ok  "learn-skill copied even next to its scripts folder" sh -c "git init -q '$TMP/if/r' && cd '$TMP/if/r' && mkdir -p .claude/skills/learn-skill/scripts && '$TPL/init-files.sh' en >/dev/null && test -f .claude/skills/learn-skill/SKILL.md"
   ok  "every workflow skill copied and linked" test "$(ls .claude/skills | wc -l | tr -d ' ')" = "$n" -a "$(ls .agents/skills | wc -l | tr -d ' ')" = "$n"
   ok  "skills pass check with their links" .claude/skills/learn-skill/scripts/check-skill.sh check .claude/skills --agents .agents/skills
   ok  "kit scripts executable" sh -c "for f in check-skill main-write pre-commit-check sync-agents session-start; do test -x $S/\$f.sh || exit 1; done"
@@ -262,6 +307,10 @@ t_initfiles() {
   ok  "rerun keeps an existing skill" sh -c "'$TPL/init-files.sh' fr >/dev/null; grep -q '# mine' .claude/skills/prepare-pr/SKILL.md"
   ok  "rerun updates the kit scripts" cmp -s "$TPL/main-write.sh" $S/main-write.sh
   ko  "unknown language refused" "$TPL/init-files.sh" de
+  rm -f .agents/skills/prepare-pr; ln -s ../../.claude/skills/learn-skill .agents/skills/prepare-pr
+  ok  "rerun fixes a Codex link to the wrong skill" sh -c "'$TPL/init-files.sh' fr >/dev/null && test \"\$(cd .agents/skills/prepare-pr && pwd -P)\" = \"\$(cd .claude/skills/prepare-pr && pwd -P)\""
+  git init -q "$TMP/if/q"; cd "$TMP/if/q" || return; mkdir .claude; touch .claude/templates
+  ko  "copy error reported by the exit code" "$TPL/init-files.sh" fr
   cd "$TMP" || return
 }
 
@@ -313,6 +362,7 @@ run_group pre-commit t_precommit
 run_group install t_install
 run_group hooks t_hooks
 run_group sync t_sync
+run_group residual t_residual
 run_group init-files t_initfiles
 
 echo "$pass passed, $fail failed"

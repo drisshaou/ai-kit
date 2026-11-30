@@ -23,33 +23,37 @@ TEMPLATES="SPEC.tpl.md TICKET.tpl.md ADR.tpl.md SKILL.tpl.md SKILL-RECORD.tpl.md
 FOLDERS="docs/specs docs/adr docs/tickets docs/drafts docs/skill-backlog/to-evaluate docs/skill-backlog/ready docs/skill-backlog/accepted docs/skill-backlog/rejected"
 S=".claude/skills/learn-skill/scripts"
 status=0
+fail() { echo "FAIL $*" >&2; status=1; }
 
-mkdir -p .claude/skills .agents/skills .claude/templates
+mkdir -p .claude/skills .agents/skills .claude/templates || fail "cannot create the .claude/ and .agents/ folders"
 new_skills=""
 for src in "$KIT_TPL/$lang/skills"/*/; do
   name="$(basename "$src")"
-  if [ -e ".claude/skills/$name" ]; then echo "kept    .claude/skills/$name (already there)"
-  else cp -R "$src" ".claude/skills/$name"; echo "copied  .claude/skills/$name"; new_skills="$new_skills $name"; fi
-  if [ ! -L ".agents/skills/$name" ] && [ ! -e ".agents/skills/$name" ]; then
-    ln -s "../../.claude/skills/$name" ".agents/skills/$name"; echo "linked  .agents/skills/$name"
-  fi
+  if [ -f ".claude/skills/$name/SKILL.md" ]; then echo "kept    .claude/skills/$name (already there)"
+  elif mkdir -p ".claude/skills/$name" && cp -R "$src." ".claude/skills/$name/"; then echo "copied  .claude/skills/$name"; new_skills="$new_skills $name"
+  else fail "cannot copy .claude/skills/$name"; continue; fi
+  link=".agents/skills/$name"
+  if [ -L "$link" ] && [ "$(cd "$link" 2>/dev/null && pwd -P)" = "$(cd ".claude/skills/$name" && pwd -P)" ]; then continue; fi
+  if [ -L "$link" ]; then rm -f "$link"; echo "relink  $link (it pointed elsewhere)"
+  elif [ -e "$link" ]; then fail "$link exists and is not a link to .claude/skills/$name"; continue; fi
+  ln -s "../../.claude/skills/$name" "$link" && echo "linked  $link" || fail "cannot link $link"
 done
 
-mkdir -p "$S"
+mkdir -p "$S" || fail "cannot create $S"
 for f in $SCRIPTS; do
   if [ -f "$S/$f" ] && cmp -s "$KIT_TPL/$f" "$S/$f"; then continue; fi
   [ -f "$S/$f" ] && action="updated" || action="copied "
-  cp "$KIT_TPL/$f" "$S/$f" && chmod +x "$S/$f" && echo "$action $S/$f"
+  { cp "$KIT_TPL/$f" "$S/$f" && chmod +x "$S/$f" && echo "$action $S/$f"; } || fail "cannot copy $S/$f"
 done
 
 for f in $TEMPLATES; do
   if [ -e ".claude/templates/$f" ]; then continue; fi
-  cp "$KIT_TPL/$lang/$f" ".claude/templates/$f" && echo "copied  .claude/templates/$f"
+  { cp "$KIT_TPL/$lang/$f" ".claude/templates/$f" && echo "copied  .claude/templates/$f"; } || fail "cannot copy .claude/templates/$f"
 done
 
 for d in $FOLDERS; do
-  mkdir -p "$d"
-  [ -n "$(ls -A "$d")" ] || { touch "$d/.gitkeep"; echo "created $d/"; }
+  mkdir -p "$d" || { fail "cannot create $d"; continue; }
+  [ -n "$(ls -A "$d")" ] || { touch "$d/.gitkeep" && echo "created $d/"; } || fail "cannot create $d/.gitkeep"
 done
 
 for name in $new_skills; do
