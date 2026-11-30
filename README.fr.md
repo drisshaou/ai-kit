@@ -84,7 +84,7 @@ ai-kit/
 | `/implement-ticket docs/tickets/01-01-login-endpoint.md` | `$implement-ticket docs/tickets/01-01-login-endpoint.md` | Réalise un ticket : branche, tests, code, vérifications, commit | dans un projet initialisé |
 | `/prepare-pr` | `$prepare-pr` | Audite la branche et rédige la description de la PR | dans un projet initialisé |
 | `/learn-skill` | `$learn-skill` | Transforme une procédure répétée en nouvelle skill | dans un projet initialisé |
-| `/update-collaborators` | `$update-collaborators` | Montre qui a pris quel ticket, d'après main à jour | dans un projet initialisé |
+| `/show-tickets` | `$show-tickets` | Montre qui a pris quel ticket, d'après main à jour (`--own` : seulement les tiens) | dans un projet initialisé |
 | `/release-ticket` | `$release-ticket` | Libère un ticket que tu as pris (sa branche n'est pas touchée) | dans un projet initialisé |
 
 Les noms suivent la règle **verbe + objet** et se lisent dans l'ordre : une fonctionnalité reçoit une spec, la spec est découpée en tickets, chaque ticket est réalisé, puis sa PR est préparée.

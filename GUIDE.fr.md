@@ -69,7 +69,7 @@ Quatre idées à retenir :
 | Skill | Dossier contenant un `SKILL.md` : une procédure que l'agent suit quand on l'appelle. |
 | Noms des skills | Verbe + objet : le nom dit ce que fait la skill et sur quoi (`plan-spec-tickets` = planifier les tickets d'une spec). |
 | Skill globale du kit | `init-project`, la seule installée pour tous les projets. Bilingue : elle demande la langue avant tout. |
-| Skills du workflow | Dans l'ordre : `write-feature-spec` (fonctionnalité → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (prend un ticket sur `main`, puis code et commit), `prepare-pr` (branche → description de PR) ; `learn-skill` et `update-collaborators` (qui a quel ticket) et `release-ticket` (libère un de tes tickets) à tout moment. Rangées dans `templates/fr/skills/` et `templates/en/skills/`, copiées dans chaque projet dans sa langue. |
+| Skills du workflow | Dans l'ordre : `write-feature-spec` (fonctionnalité → spec), `plan-spec-tickets` (spec → tickets), `implement-ticket` (prend un ticket sur `main`, puis code et commit), `prepare-pr` (branche → description de PR) ; `learn-skill` et `show-tickets` (qui a quel ticket) et `release-ticket` (libère un de tes tickets) à tout moment. Rangées dans `templates/fr/skills/` et `templates/en/skills/`, copiées dans chaque projet dans sa langue. |
 | Langue du projet | `fr` ou `en`, choisie au début de `init-project`. Elle décide de la langue de tous les fichiers du projet, skills comprises. |
 | Langue des réponses | `fr` ou `en`, choisie juste après (par défaut, la même). Langue des réponses et des comptes rendus de l'agent, enregistrée dans `CLAUDE.md`. |
 | `SKILL.md` | Le fichier de la skill : un frontmatter, puis les instructions. Budget : 80 lignes. |

@@ -28,7 +28,7 @@ Si ma demande est ambiguë ou si tu hésites sur l'approche, **arrête-toi et po
   4. `/prepare-pr` → pull request du ticket.
   5. `/clear`, puis étape 3 jusqu'au dernier ticket de la spec.
   6. `/write-feature-spec <nom>` → fonctionnalité suivante (`01-…`), puis étape 2.
-  - À tout moment : `/learn-skill` transforme une procédure répétée en skill ; `/update-collaborators` montre qui a quel ticket ; `/release-ticket` libère un des miens.
+  - À tout moment : `/learn-skill` transforme une procédure répétée en skill ; `/show-tickets` montre qui a quel ticket ; `/release-ticket` libère un des miens.
 - **Git :** Conventional Commits strict.
   - **Branches :** une par ticket (1 ticket = 1 branche = 1 PR) : `feat/<nom-court>`, `fix/<nom-court>`, `refactor/<nom-court>`
   - **Commits :** `type(scope): résumé` (impératif, 72 caractères max, pas de point final)

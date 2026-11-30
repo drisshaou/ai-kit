@@ -18,7 +18,7 @@
 #   main-write.sh claim <ticket>                            writes "git config user.name" as Assignee on main;
 #                                                       refused if someone else has it (push race included)
 #   main-write.sh release <ticket>                          clears your own claim
-#   main-write.sh tickets                                   tickets on main with their Assignee
+#   main-write.sh tickets [--own]                           tickets on main with their Assignee (--own: yours only)
 #   main-write.sh sync                                      updates the hidden worktree, pushes pending commits
 # <id> is the number (007) or the full name (007-docker-rebuild); <ticket> is a file name in
 # docs/tickets/ (with or without .md) or its unique prefix. Needs only git.
@@ -441,10 +441,15 @@ case "$cmd" in
     echo "ai-kit main-write: $t released"; exit "$rc"
     ;;
   tickets)
+    own=0
+    for a in "$@"; do case "$a" in --own) own=1 ;; *) die "tickets: unknown argument $a" ;; esac; done
+    me="$(git -C "$root" config user.name)"
+    [ "$own" = 1 ] && [ -z "$me" ] && die "git config user.name is empty: set it first"
     lock; fetch 10; setup; refresh
     for f in "$WT/$TICKETS"/*.md; do
       [ -f "$f" ] || continue
       who="$(assignee_of "$f")"
+      [ "$own" = 1 ] && [ "$who" != "$me" ] && continue
       echo "$(basename "$f" .md): ${who:--}"
     done
     ;;
