@@ -19,8 +19,10 @@ call="/learn-skill"; [ "$agent" = codex ] && call="\$learn-skill"
 if [ -x "$dir/main-write.sh" ]; then
   err="$(mktemp 2>/dev/null || echo "/tmp/ai-kit-session.$$")"
   list="$(cd "$root" && "$dir/main-write.sh" list ready --fetch 2>"$err")"
-  # Routine messages stay quiet; changes dropped or not pushed must reach the agent.
-  grep -E 'dropped|kept in|refused|keeps moving' "$err" 2>/dev/null | sed 's/^ai-kit main-write:/ai-kit: WARNING/'
+  # Only the expected cases stay quiet (no git repository yet, main branch not pushed yet);
+  # anything else (changes dropped or not pushed, lock busy, hidden worktree broken) must reach the agent.
+  grep -vE 'not inside a git repository|push the main branch first|main branch not found' "$err" 2>/dev/null \
+    | sed '/accepted, its PR/!s/^ai-kit main-write:/ai-kit: WARNING/; s/^ai-kit main-write:/ai-kit:/'
   rm -f "$err"
   ready="$(printf '%s' "$list" | tr ',' '\n' | sed 's/^ *//' | grep -v ' pending)$' | paste -sd, - | sed 's/,/, /g')"
   waiting="$(printf '%s' "$list" | tr ',' '\n' | sed 's/^ *//' | grep ' pending)$' | paste -sd, - | sed 's/,/, /g')"

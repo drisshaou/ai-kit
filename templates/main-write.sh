@@ -63,8 +63,11 @@ lock() {
   local i=0 pid
   until mkdir "$LOCK" 2>/dev/null; do
     pid="$(cat "$LOCK/pid" 2>/dev/null)"
-    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-      rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null; continue
+    # Dead owner: one call at a time takes the lock over, after checking the owner did not change.
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null && mkdir "$LOCK.takeover" 2>/dev/null; then
+      if [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$pid" ]; then rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null; fi
+      rmdir "$LOCK.takeover"
+      continue
     fi
     i=$((i + 1)); [ "$i" -ge 20 ] && die "busy (remove $LOCK if no other main-write.sh is running)"
     sleep 0.5

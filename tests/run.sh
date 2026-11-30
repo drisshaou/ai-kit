@@ -213,6 +213,12 @@ t_precommit() {
   ko  "checks the staged content, not the working tree" git commit -qm staged
   git add -A; sed -i.bak 's/^description: .*/description:/' .claude/skills/staged/SKILL.md; rm -f .claude/skills/staged/SKILL.md.bak
   ok  "an unstaged draft does not block a good commit" git commit -qm "staged ok"
+  # If the staged skills cannot be read, the check must not pass on an empty snapshot.
+  mkdir -p "$TMP/pc/bin"; real_git="$(command -v git)"
+  printf '#!/bin/sh\ncase " $* " in *" checkout-index "*) exit 1 ;; esac\nexec "%s" "$@"\n' "$real_git" > "$TMP/pc/bin/git"; chmod +x "$TMP/pc/bin/git"
+  skill .claude/skills broken --- "name: broken" "description:" --- "# x"; ln -s ../../.claude/skills/broken .agents/skills/broken; git add -A
+  ko  "checkout-index failure blocks instead of passing" env PATH="$TMP/pc/bin:$PATH" "$S/pre-commit-check.sh"
+  git rm -rq --cached .claude/skills/broken .agents/skills/broken; rm -rf .claude/skills/broken .agents/skills/broken
   cd "$TMP" || return
 }
 
@@ -258,6 +264,11 @@ t_hooks() {
   ( cd "$TMP/hk/b" && f=docs/skill-backlog/ready/001-rebuild.md && echo remote >> "$f" && git commit -qam remote && git push -q origin main 2>/dev/null )
   out="$(cd "$P" && CLAUDE_PROJECT_DIR="$P" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
   ok  "hook shows a dropped local change" sh -c "printf '%s' '$out' | grep -q 'dropped'"
+  # A failure that stops the reminders (hidden worktree impossible to create) must be shown too.
+  git init -q "$TMP/hk/q"; ( cd "$TMP/hk/q" && git commit -q --allow-empty -m i && mkdir -p .claude/skills/learn-skill && cp -R "$S" .claude/skills/learn-skill/ && : > .git/ai-kit-agents )
+  out="$(cd "$TMP/hk/q" && CLAUDE_PROJECT_DIR="$TMP/hk/q" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1)"
+  ok  "hook shows a main-write failure" sh -c "printf '%s' '$out' | grep -q 'cannot create'"
+  ok  "hook stays silent outside a git repository" test -z "$(mkdir -p "$TMP/hk/nogit/.claude/skills/learn-skill" && cp -R "$S" "$TMP/hk/nogit/.claude/skills/learn-skill/" && cd "$TMP/hk/nogit" && GIT_CEILING_DIRECTORIES="$TMP/hk" CLAUDE_PROJECT_DIR="$TMP/hk/nogit" bash -c "$(hook_cmd "$TPL/settings.tpl.json")" 2>&1 | grep -v 'skill(s) checked\|^PASS\|^FAIL\|0 skill')"
   cd "$TMP" || return
 }
 
@@ -288,6 +299,13 @@ EOF
   # A lock left by a dead process.
   mkdir "$P/.git/ai-kit-agents.lock"; echo 999999 > "$P/.git/ai-kit-agents.lock/pid"
   ok  "lock of a dead process removed" "$M" list all
+  # Several calls finding the same dead lock: only one may take it over.
+  local r i
+  for r in 1 2 3 4; do
+    mkdir "$P/.git/ai-kit-agents.lock"; echo 999999 > "$P/.git/ai-kit-agents.lock/pid"
+    for i in 1 2 3 4 5 6 7 8; do ( "$M" new "race$r-$i" Loop t p e >/dev/null 2>"$TMP/rr/lock$r-$i.err"; echo $? > "$TMP/rr/lock$r-$i.rc" ) & done; wait
+  done
+  ok  "dead lock taken over by one call at a time" sh -c "! grep -qv '^0\$' '$TMP'/rr/lock*.rc && ! grep -q 'Another git process' '$TMP'/rr/lock*.err"
   cd "$TMP" || return
 }
 

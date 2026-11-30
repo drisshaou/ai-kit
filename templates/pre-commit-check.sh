@@ -30,7 +30,11 @@ fi
 [ -n "$(git -C "$root" ls-files -- .claude/skills)" ] || exit 0
 snap="$(mktemp -d)" || { echo "ai-kit: no temporary folder, project skills not checked." >&2; exit 0; }
 trap 'rm -rf "$snap"' EXIT
-git -C "$root" ls-files -z -- .claude/skills .agents/skills | git -C "$root" checkout-index -z --stdin --prefix="$snap/"
+if ! git -C "$root" ls-files -z -- .claude/skills .agents/skills | git -C "$root" checkout-index -z --stdin --prefix="$snap/" \
+   || [ ! -d "$snap/.claude/skills" ]; then
+  echo "ai-kit: commit blocked, the staged skills could not be read for the check (git checkout-index failed)." >&2
+  exit 1
+fi
 
 if ! "$check" check "$snap/.claude/skills" --agents "$snap/.agents/skills"; then
   echo "ai-kit: commit blocked, fix the FAIL items above (checked: the staged version of the skills)." >&2
