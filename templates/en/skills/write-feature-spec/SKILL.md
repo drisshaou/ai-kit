@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # write-feature-spec
 
-Read `CLAUDE.md`, `ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` and check whether `docs/drafts/` holds relevant notes.
+Check whether `docs/drafts/` holds relevant notes. The session-start files (`ROADMAP.md`, `BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`) only if not already read in this session.
 
 **Feature to specify:** the name given by the user after the skill name. If there is none, ask for it first.
 
