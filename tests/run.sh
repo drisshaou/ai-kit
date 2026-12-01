@@ -181,6 +181,10 @@ EOF
   ok  "released ticket is free" sh -c "'$M' tickets | grep -qx '01-01-login: -'"
   ko  "unknown ticket refused" "$M" claim 99
   ko  "wildcard in a ticket name refused" "$M" claim "01-*"
+  "$M" claim 01-01-login >/dev/null 2>&1
+  ko  "a path is refused (name only)" "$M" release docs/tickets/01-01-login.md
+  ko  "a .md name is refused (name only)" "$M" release 01-01-login.md
+  ok  "the name alone works" "$M" release 01-01-login
   cd "$TMP" || return
 }
 

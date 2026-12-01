@@ -83,14 +83,18 @@ ai-kit/
 | Claude Code | Codex | What it does | Available |
 |-------------|-------|--------------|-----------|
 | `/init-project` | `$init-project` | Prepares the project (questions, then files and skills) | everywhere (global) |
-| `/write-feature-spec authentication` | `$write-feature-spec authentication` | Writes the spec of a feature in `docs/specs/` | in an initialized project |
-| `/plan-spec-tickets docs/specs/01-authentication.md` | `$plan-spec-tickets docs/specs/01-authentication.md` | Splits a validated spec into tickets in `docs/tickets/` | in an initialized project |
-| `/implement-ticket docs/tickets/01-01-login-endpoint.md` | `$implement-ticket docs/tickets/01-01-login-endpoint.md` | Implements one ticket: branch, tests, code, checks, commit | in an initialized project |
+| `/write-feature-spec`<br>`/write-feature-spec authentication` | `$write-feature-spec`<br>`$write-feature-spec authentication` | Without argument: asks for the feature name<br>With: writes the spec `docs/specs/NN-authentication.md` | in an initialized project |
+| `/plan-spec-tickets`<br>`/plan-spec-tickets 01-authentication` | `$plan-spec-tickets`<br>`$plan-spec-tickets 01-authentication` | Without: asks which spec<br>With: splits `docs/specs/01-authentication.md` into tickets in `docs/tickets/` | in an initialized project |
+| `/implement-ticket`<br>`/implement-ticket 01-01-login-endpoint` | `$implement-ticket`<br>`$implement-ticket 01-01-login-endpoint` | Without: asks which ticket<br>With: implements `docs/tickets/01-01-login-endpoint.md` (claim, branch, tests, code, checks, commit) | in an initialized project |
 | `/prepare-pr` | `$prepare-pr` | Audits the branch and writes the PR description | in an initialized project |
-| `/learn-skill` | `$learn-skill` | Turns a repeated procedure into a new skill | in an initialized project |
-| `/show-tickets` | `$show-tickets` | Shows who has claimed which ticket, from the up-to-date main (`--own`: yours only) | in an initialized project |
-| `/release-ticket` | `$release-ticket` | Releases a ticket you claimed (its branch is left untouched) | in an initialized project |
+| `/learn-skill`<br>`/learn-skill 007-docker-rebuild` | `$learn-skill`<br>`$learn-skill 007-docker-rebuild` | Without: proposes the ready records, or analyzes the session<br>With: starts from this record; turns a repeated procedure into a skill or a rule | in an initialized project |
+| `/show-tickets`<br>`/show-tickets --own` | `$show-tickets`<br>`$show-tickets --own` | Without: every ticket and who claimed it, from the up-to-date main<br>With: only yours | in an initialized project |
+| `/release-ticket`<br>`/release-ticket 01-02-logout` | `$release-ticket`<br>`$release-ticket 01-02-logout` | Without: lists your tickets and asks which one to release<br>With: releases `01-02-logout` (its branch is left untouched) | in an initialized project |
 | `/update-skills` | `$update-skills` | Brings the skills and `LEARNED-RULES.md` merged on main into your branch, without the rest of main | in an initialized project |
+
+An argument is the file name without its folder and `.md`: each skill knows where to look (`docs/specs/`, `docs/tickets/`, `docs/skill-backlog/`).
+
+`/clear` is not a kit skill but an agent command that empties the context. The workflow asks for it after each PR and after `/update-skills`. At each `/clear`, the session hook runs again and reports the records ready for `/learn-skill`.
 
 Names follow the **verb + object** rule and read in order: a feature gets a spec, the spec gets tickets, each ticket is implemented, then its PR is prepared.
 
@@ -119,7 +123,7 @@ No existing file is overwritten (except the kit scripts in `.claude/skills/learn
 1. **Drafts (optional):** raw notes in `docs/drafts/`.
 2. **Specify a feature:** `write-feature-spec authentication` → `docs/specs/01-authentication.md`. The technical base (repo, DB, CI, `.env.example`) is always `docs/specs/00-setup.md` (`write-feature-spec setup`); other features are numbered from `01`.
 3. **Split into tickets:** `plan-spec-tickets` → `docs/tickets/01-01-login-endpoint.md`, … (spec number, then ticket number). Each ticket lists its tests to write and must leave `main` working. The files are the reference; on request, a linked GitHub Issue is created per ticket (its number goes in the ticket's Issue line). The tickets must reach `main` before `implement-ticket`, because claims are written there.
-4. **Run a ticket:** `implement-ticket docs/tickets/01-01-login-endpoint.md`. The agent claims the ticket on `main` (stops if someone else has it), creates the branch from the up-to-date `main`, writes the tests then the code, runs tests and lint, gives the checklist with evidence and proposes the commit (after your approval). At the end of the ticket, it writes all progress to disk and points to `prepare-pr` (in the same session or after `/clear`); `prepare-pr` then reminds you to run `/clear` before the next ticket: each ticket starts from an empty context, which avoids paying for the previous tickets' history on every message. After a spec's last ticket, it proposes to set it to "Implemented" and to tick its line in `ROADMAP.md`.
+4. **Run a ticket:** `implement-ticket 01-01-login-endpoint`. The agent claims the ticket on `main` (stops if someone else has it), creates the branch from the up-to-date `main`, writes the tests then the code, runs tests and lint, gives the checklist with evidence and proposes the commit (after your approval). At the end of the ticket, it writes all progress to disk and points to `prepare-pr` (in the same session or after `/clear`); `prepare-pr` then reminds you to run `/clear` before the next ticket: each ticket starts from an empty context, which avoids paying for the previous tickets' history on every message. After a spec's last ticket, it proposes to set it to "Implemented" and to tick its line in `ROADMAP.md`.
 5. **Prepare the Pull Request:** `prepare-pr` (diff audit, tests, documentation, PR description). If the format command changes files, it shows them and proposes a `style: format` commit before the tests; before the description, it checks that nothing is left uncommitted or unpushed, so the PR describes the tested code.
 
 ### Key rules of `CLAUDE.md`

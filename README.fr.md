@@ -83,14 +83,18 @@ ai-kit/
 | Claude Code | Codex | Ce qu'elle fait | Disponible |
 |-------------|-------|-----------------|------------|
 | `/init-project` | `$init-project` | Prépare le projet (questions, puis fichiers et skills) | partout (globale) |
-| `/write-feature-spec authentification` | `$write-feature-spec authentification` | Écrit la spec d'une fonctionnalité dans `docs/specs/` | dans un projet initialisé |
-| `/plan-spec-tickets docs/specs/01-authentification.md` | `$plan-spec-tickets docs/specs/01-authentification.md` | Découpe une spec validée en tickets dans `docs/tickets/` | dans un projet initialisé |
-| `/implement-ticket docs/tickets/01-01-login-endpoint.md` | `$implement-ticket docs/tickets/01-01-login-endpoint.md` | Réalise un ticket : branche, tests, code, vérifications, commit | dans un projet initialisé |
+| `/write-feature-spec`<br>`/write-feature-spec authentification` | `$write-feature-spec`<br>`$write-feature-spec authentification` | Sans argument : demande le nom de la fonctionnalité<br>Avec : écrit la spec `docs/specs/NN-authentification.md` | dans un projet initialisé |
+| `/plan-spec-tickets`<br>`/plan-spec-tickets 01-authentification` | `$plan-spec-tickets`<br>`$plan-spec-tickets 01-authentification` | Sans : demande quelle spec<br>Avec : découpe `docs/specs/01-authentification.md` en tickets dans `docs/tickets/` | dans un projet initialisé |
+| `/implement-ticket`<br>`/implement-ticket 01-01-login-endpoint` | `$implement-ticket`<br>`$implement-ticket 01-01-login-endpoint` | Sans : demande quel ticket<br>Avec : réalise `docs/tickets/01-01-login-endpoint.md` (prise, branche, tests, code, vérifications, commit) | dans un projet initialisé |
 | `/prepare-pr` | `$prepare-pr` | Audite la branche et rédige la description de la PR | dans un projet initialisé |
-| `/learn-skill` | `$learn-skill` | Transforme une procédure répétée en nouvelle skill | dans un projet initialisé |
-| `/show-tickets` | `$show-tickets` | Montre qui a pris quel ticket, d'après main à jour (`--own` : seulement les tiens) | dans un projet initialisé |
-| `/release-ticket` | `$release-ticket` | Libère un ticket que tu as pris (sa branche n'est pas touchée) | dans un projet initialisé |
+| `/learn-skill`<br>`/learn-skill 007-docker-rebuild` | `$learn-skill`<br>`$learn-skill 007-docker-rebuild` | Sans : propose les records prêts, ou analyse la session<br>Avec : part de ce record ; transforme une procédure répétée en skill ou en règle | dans un projet initialisé |
+| `/show-tickets`<br>`/show-tickets --own` | `$show-tickets`<br>`$show-tickets --own` | Sans : tous les tickets et qui les a pris, d'après main à jour<br>Avec : seulement les tiens | dans un projet initialisé |
+| `/release-ticket`<br>`/release-ticket 01-02-logout` | `$release-ticket`<br>`$release-ticket 01-02-logout` | Sans : liste tes tickets et demande lequel libérer<br>Avec : libère `01-02-logout` (sa branche n'est pas touchée) | dans un projet initialisé |
 | `/update-skills` | `$update-skills` | Ramène dans ta branche les skills et `LEARNED-RULES.md` fusionnés sur main, sans le reste de main | dans un projet initialisé |
+
+Un argument est le nom du fichier sans son dossier ni `.md` : chaque skill sait où chercher (`docs/specs/`, `docs/tickets/`, `docs/skill-backlog/`).
+
+`/clear` n'est pas une skill du kit, mais une commande de l'agent qui vide le contexte. Le workflow la demande après chaque PR et après `/update-skills`. À chaque `/clear`, le hook de session se relance et signale les records prêts pour `/learn-skill`.
 
 Les noms suivent la règle **verbe + objet** et se lisent dans l'ordre : une fonctionnalité reçoit une spec, la spec est découpée en tickets, chaque ticket est réalisé, puis sa PR est préparée.
 
@@ -119,7 +123,7 @@ Aucun fichier existant n'est écrasé (sauf les scripts du kit dans `.claude/ski
 1. **Brouillons (optionnel) :** notes brutes dans `docs/drafts/`.
 2. **Spécifier une feature :** `write-feature-spec authentification` → `docs/specs/01-authentification.md`. Le socle technique (dépôt, DB, CI, `.env.example`) est toujours `docs/specs/00-setup.md` (`write-feature-spec setup`) ; les autres features sont numérotées à partir de `01`.
 3. **Découper en tickets :** `plan-spec-tickets` → `docs/tickets/01-01-login-endpoint.md`, … (numéro de la spec, puis du ticket). Chaque ticket liste ses tests à écrire et doit laisser `main` fonctionnel. Les fichiers sont la référence ; sur demande, une Issue GitHub liée est créée par ticket (son numéro va dans la ligne « Issue » du ticket). Les tickets doivent arriver sur `main` avant `implement-ticket`, car les prises de ticket s'y écrivent.
-4. **Exécuter un ticket :** `implement-ticket docs/tickets/01-01-login-endpoint.md`. L'agent prend le ticket sur `main` (il s'arrête si quelqu'un d'autre l'a), crée la branche depuis `main` à jour, écrit les tests puis le code, lance tests et lint, donne la checklist avec preuves et propose le commit (après votre accord). En fin de ticket, il écrit tout l'avancement sur le disque et renvoie à `prepare-pr` (dans la même session ou après `/clear`) ; `prepare-pr` rappelle ensuite de lancer `/clear` avant le ticket suivant : chaque ticket repart d'un contexte vide, ce qui évite de payer à chaque message l'historique des tickets précédents. Après le dernier ticket d'une spec, il propose de la passer en « Implémentée » et de cocher sa ligne dans `ROADMAP.md`.
+4. **Exécuter un ticket :** `implement-ticket 01-01-login-endpoint`. L'agent prend le ticket sur `main` (il s'arrête si quelqu'un d'autre l'a), crée la branche depuis `main` à jour, écrit les tests puis le code, lance tests et lint, donne la checklist avec preuves et propose le commit (après votre accord). En fin de ticket, il écrit tout l'avancement sur le disque et renvoie à `prepare-pr` (dans la même session ou après `/clear`) ; `prepare-pr` rappelle ensuite de lancer `/clear` avant le ticket suivant : chaque ticket repart d'un contexte vide, ce qui évite de payer à chaque message l'historique des tickets précédents. Après le dernier ticket d'une spec, il propose de la passer en « Implémentée » et de cocher sa ligne dans `ROADMAP.md`.
 5. **Préparer la Pull Request :** `prepare-pr` (audit du diff, tests, documentation, description de PR). Si la commande de formatage modifie des fichiers, il les montre et propose un commit `style: format` avant les tests ; avant la description, il vérifie que rien ne reste non commité ou non poussé, pour que la PR décrive le code testé.
 
 ### Règles clés du `CLAUDE.md`

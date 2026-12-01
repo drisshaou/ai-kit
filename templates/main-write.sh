@@ -236,9 +236,11 @@ commit() {
 }
 
 find_ticket() {
-  local t="${1#"$TICKETS"/}" f found=""
-  t="${t%.md}"
-  case "$t" in *[!A-Za-z0-9._-]*|"") die "bad ticket: $1" ;; esac
+  local t="$1" f found=""
+  case "$t" in
+    */*|*.md) die "give the ticket name, without folder or .md (e.g. 01-02-logout): $1" ;;
+    *[!A-Za-z0-9._-]*|"") die "bad ticket: $1" ;;
+  esac
   for f in "$WT/$TICKETS/$t".md "$WT/$TICKETS/$t"?*.md; do
     [ -f "$f" ] || continue
     [ -n "$found" ] && [ "$found" != "$f" ] && die "several tickets match $1"
