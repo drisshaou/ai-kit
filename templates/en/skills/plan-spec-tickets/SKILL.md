@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # plan-spec-tickets
 
-**Spec to split:** the path or name given by the user after the skill name (e.g. `docs/specs/01-authentication.md` or `01`). If there is none, ask for it first.
+**Spec to split:** the file name given by the user after the skill name, without folder or `.md` (e.g. `01-authentication`, looked up in `docs/specs/`; a full path also works). If there is none, ask for it first.
 
 Read this spec; `docs/DEVELOPMENT.md` and `docs/TESTING.md` only if not already read in this session. Leave each ticket's Assignee and Issue lines empty (`-`): `implement-ticket` claims the ticket.
 

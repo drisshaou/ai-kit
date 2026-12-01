@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # implement-ticket
 
-**Ticket to run:** the path or name given by the user after the skill name (e.g. `docs/tickets/01-01-login-endpoint.md`). If there is none, ask for it first.
+**Ticket to run:** the file name given by the user after the skill name, without folder or `.md` (e.g. `01-01-login-endpoint`, looked up in `docs/tickets/`; a full path also works). If there is none, ask for it first.
 
 Read this ticket and the section of the linked spec. The session-start files (`BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`…) only if not already read in this session.
 

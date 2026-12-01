@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # implement-ticket
 
-**Ticket à exécuter :** le chemin ou le nom donné par l'utilisateur après le nom de la skill (ex. `docs/tickets/01-01-login-endpoint.md`). S'il n'y en a pas, demande-le avant tout.
+**Ticket à exécuter :** le nom de fichier donné par l'utilisateur après le nom de la skill, sans dossier ni `.md` (ex. `01-01-login-endpoint`, cherché dans `docs/tickets/` ; un chemin complet marche aussi). S'il n'y en a pas, demande-le avant tout.
 
 Lis ce ticket et la section de la spec liée. Les fichiers du démarrage (`BACKLOG.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md`…) seulement s'ils ne sont pas déjà lus dans cette session.
 

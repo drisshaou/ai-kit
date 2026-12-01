@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # plan-spec-tickets
 
-**Spec à découper :** le chemin ou le nom donné par l'utilisateur après le nom de la skill (ex. `docs/specs/01-authentification.md` ou `01`). S'il n'y en a pas, demande-le avant tout.
+**Spec à découper :** le nom de fichier donné par l'utilisateur après le nom de la skill, sans dossier ni `.md` (ex. `01-authentification`, cherché dans `docs/specs/` ; un chemin complet marche aussi). S'il n'y en a pas, demande-le avant tout.
 
 Lis cette spec ; `docs/DEVELOPMENT.md` et `docs/TESTING.md` seulement s'ils ne sont pas déjà lus dans cette session. Laisse vides (`-`) les lignes « Assigné à » et « Issue » de chaque ticket : `implement-ticket` prend le ticket.
 
