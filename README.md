@@ -23,7 +23,7 @@ The script can be run from any folder. Do not move the kit after installing it (
 - Adds **one link per global skill of the kit** in `~/.claude/skills/` (Claude) and `~/.agents/skills/` (Codex), and removes dead links to the kit (deleted or renamed skill). These two folders stay yours: your own skills, and those Claude syncs from claude.ai, are never moved.
 - Before creating a link, moves any existing folder or file at the same place into `~/.ai-kit-backup/<date>/`, outside the skill folders (a backup left in `~/.claude/skills/` would be loaded as a duplicate skill).
 - Makes the scripts executable (a zip can lose permissions).
-- If the kit is a Git repository: enables its `pre-commit` (`core.hooksPath = .githooks`). It blocks a commit if a skill is not conformant or if `templates/en` and `templates/fr` do not hold the same files, and warns when a file exceeds its line budget.
+- If the kit is a Git repository: enables its `pre-commit` (`core.hooksPath = .githooks`). It blocks a commit if a skill is not conformant or if `templates/en` and `templates/fr` do not hold the same files, and warns when a file exceeds its line budget. When a shell script is staged, it also runs `tests/run.sh`.
 
 Run it again after manually adding a global skill to the kit. `learn-skill` creates the Codex link itself.
 
@@ -45,7 +45,7 @@ Run it again after manually adding a global skill to the kit. `learn-skill` crea
 ---
 
 ### Working as a team
-Everything the project needs is in the repository: a teammate who clones it does not need the kit (only a global `learn-skill` does). After a clone, follow the "After cloning" section of `docs/DEVELOPMENT.md` (Git hook, Codex hook, personal reply language). The project language is shared and fixed; the reply language is personal, set in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, never committed. `CLAUDE.md` and skills change only through a reviewed pull request; a ticket is claimed on `main` before its branch is created, and `implement-ticket` stops if it is already taken (see section 7).
+Everything the project needs is in the repository: a teammate who clones it does not need the kit (only a global `learn-skill` does). After a clone, follow the "After cloning" section of `docs/DEVELOPMENT.md` (Git hook, Codex hook, personal reply language). The project language is shared and fixed; the reply language is personal, set in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, never committed. `CLAUDE.md`, `LEARNED-RULES.md` and skills change only through a reviewed pull request; a ticket is claimed on `main` before its branch is created, and `implement-ticket` stops if it is already taken (see section 7).
 
 ## 2. Structure
 
@@ -103,17 +103,17 @@ Typing `/` (Claude Code) or `$` (Codex) shows the list with descriptions, withou
 ### Starting or converting a project
 In the project folder (empty or existing), run `claude` or `codex`, then `init-project`.
 The agent first asks for the **project language** (`fr` / `en`): every project file, skills included, is created in that language. It then asks for the **reply language** (same by default): the language of replies and reports. It is personal: it goes in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (proposed once per machine, never committed); `CLAUDE.md` only holds the default for people who set none. The question is skipped when one of these two files already has a `Reply in …` line. It analyzes the repository (existing tests and Git hooks included), asks its questions in blocks of 3-4 (goal, target users, out of scope, dev / lint / build commands, tests), then generates:
-- `CLAUDE.md` (rules about how the agent works only, < 150 lines) and `LEARNED-RULES.md` (rules learned later with `learn-skill`, loaded by `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, containers, folders, dev/format/lint/type-check/build commands) and `AGENTS.md` (for Codex: pointer to `CLAUDE.md`, ban on reading `.env` and duty to report a refused command)
+- `CLAUDE.md` (rules about how the agent works only, < 150 lines) and `LEARNED-RULES.md` (rules learned later with `learn-skill`, loaded by `CLAUDE.md`), `docs/DEVELOPMENT.md` (stack, containers, folders, dev/format/lint/type-check/build commands) and `AGENTS.md` (for Codex: pointer to `CLAUDE.md` and `LEARNED-RULES.md`, ban on reading `.env` and duty to report a refused command)
 - `ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`
 - `docs/TESTING.md` (tool, location, naming, test commands, evidence format). Its status is "Existing", "Set up on …" or "Not installed": in the last case, `implement-ticket` stops and first proposes the ticket that sets up the tool.
 - **The 8 workflow skills** in `.claude/skills/` (in the chosen language), their Codex links in `.agents/skills/`, the `check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh` and `session-start.sh` scripts, and the templates they use later (SPEC, TICKET, ADR, SKILL, SKILL-RECORD) in `.claude/templates/`, so a clone works without the kit; they are validated right after the copy
-- `.claude/settings.json` and `.codex/hooks.json` (skill-check hooks; permissions on the Claude side)
+- `.claude/settings.json` and `.codex/hooks.json` (session hooks through `session-start.sh`: skill check, line budget, ready records; permissions on the Claude side)
 - `.codex/rules/default.rules` (forbidden commands on the Codex side)
 - `.githooks/pre-commit` if no Git hook existed; otherwise, after your approval, one line calling `pre-commit-check.sh` in the existing hook (Husky, lefthook, pre-commit…)
-- `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/`
+- `docs/specs/`, `docs/adr/`, `docs/tickets/`, `docs/drafts/`, `docs/skill-backlog/` (`to-evaluate/`, `ready/`, `accepted/`, `rejected/`)
 - `.claude/settings.local.json` added to `.gitignore` (your personal permissions are never committed)
 
-No existing file is overwritten, and no test tool is installed without your approval. Format, lint and type-check are three separate commands; a missing tool gets `none` (or `aucun`), and the checklist accepts it as evidence. The agent never fixes formatting by hand: it runs the format command, which costs almost no tokens.
+No existing file is overwritten (except the kit scripts in `.claude/skills/learn-skill/scripts/`, which `init-files.sh` replaces when run again), and no test tool is installed without your approval. Format, lint and type-check are three separate commands; a missing tool gets `none` (or `aucun`), and the checklist accepts it as evidence. The agent never fixes formatting by hand: it runs the format command, which costs almost no tokens.
 
 ### Day-to-day
 1. **Drafts (optional):** raw notes in `docs/drafts/`.
@@ -128,7 +128,7 @@ No existing file is overwritten, and no test tool is installed without your appr
 - A file already read in the session is read again only if it may have changed (after a `git pull`, a merge or an edit); skills read their own inputs and the session-start files only when not read yet.
 - A new generic rule is written in `CLAUDE.md` **only with explicit authorization**.
 - `CLAUDE.md` uses a **light compact style** (short complete sentences, no filler): fewer tokens per session, at a level tested so rules are still followed. `learn-skill` writes new skills and rules in this style.
-- **Skill backlog:** the agent logs each friction (repeated mistake, procedure redone by hand) as a record in `docs/skill-backlog/to-evaluate/`, counting occurrences across sessions. It only judges the friction: `main-write.sh` numbers, dates and counts the record, and pushes it **directly to `main`** from a hidden worktree (`.git/ai-kit-agents`, limited to `docs/skill-backlog/` and `docs/tickets/`, also used for ticket claims), so records never go through ticket branches and never conflict; the project `pre-commit` blocks records committed by hand. At 3 occurrences the record moves to `ready/` and the agent suggests `/learn-skill`, which starts from it, works on its own `chore/agents-<name>` branch and PR, and opens a PR. A short rule goes into `LEARNED-RULES.md` (under the record's number), not into `CLAUDE.md`, which keeps only the kit's rules. The record stays in `ready/`, marked pending, and moves by itself to `accepted/` once the skill or the rule is on `main`; if the PR is refused, the reminder goes on and you choose to try again or to drop it (`rejected/`). The agent checks the names of all records before logging a friction: a rejected one is not logged again, and an accepted one that comes back is reported to you. Skills, `CLAUDE.md` and `LEARNED-RULES.md` still change only through a PR; changes to how agents work get their own `chore(agents)` commits. The session-start hook (startup, resume, `/clear`) lists the records waiting in `ready/` on `main`, so none is forgotten. Limit: if `main` is protected, the push is refused and `main-write.sh` says so (the record is kept locally).
+- **Skill backlog:** the agent logs each friction (repeated mistake, procedure redone by hand) as a record in `docs/skill-backlog/to-evaluate/`, counting occurrences across sessions. It only judges the friction: `main-write.sh` numbers, dates and counts the record, and pushes it **directly to `main`** from a hidden worktree (`.git/ai-kit-agents`, limited to `docs/skill-backlog/` and `docs/tickets/`, also used for ticket claims), so records never go through ticket branches and never conflict; the project `pre-commit` blocks records committed by hand. At 3 occurrences the record moves to `ready/` and the agent suggests `/learn-skill`, which starts from it, works on its own `chore/agents-<name>` branch and opens its own PR. A short rule goes into `LEARNED-RULES.md` (under the record's number), not into `CLAUDE.md`, which keeps only the kit's rules. The record stays in `ready/`, marked pending, and moves by itself to `accepted/` once the skill or the rule is on `main`; if the PR is refused, the reminder goes on and you choose to try again or to drop it (`rejected/`). The agent checks the names of all records before logging a friction: a rejected one is not logged again, and an accepted one that comes back is reported to you. Skills, `CLAUDE.md` and `LEARNED-RULES.md` still change only through a PR; changes to how agents work get their own `chore(agents)` commits. The session-start hook (startup, resume, `/clear`) lists the records waiting in `ready/` on `main`, so none is forgotten. Limit: if `main` is protected, the push is refused and `main-write.sh` says so (the record is kept locally).
 - The checklist requires **evidence** for each verifiable Pass (test command + result, branch, files changed). The test command is in `docs/TESTING.md`; the format, lint and type-check commands are in `docs/DEVELOPMENT.md`.
 - End-of-turn report: what was done, the files changed, "Reports : …" (or "none" / « aucun nouveau », depending on the reply language) and a single written question. Never "done" if a part is missing ("partly done" + what is missing). An approval given for a sequence of actions covers the whole sequence.
 
@@ -136,7 +136,7 @@ No existing file is overwritten, and no test tool is installed without your appr
 
 ## 5. Capturing mistakes (`learn-skill`)
 
-At the end of a session, `learn-skill` proposes a rule for `CLAUDE.md` or a skill, **in the project language**. Nothing is written without your authorization.
+At the end of a session, `learn-skill` proposes a rule for `LEARNED-RULES.md` or a skill, **in the project language**. Nothing is written without your authorization.
 
 | Scope | File | Codex link |
 |-------|------|------------|
@@ -145,7 +145,7 @@ At the end of a session, `learn-skill` proposes a rule for `CLAUDE.md` or a skil
 
 - The name must be free: not a project skill, not one of your personal skills, not a kit or workflow skill. A global skill named like a workflow skill would override it in all your projects; the kit's `pre-commit` blocks this case.
 - A skill only becomes global if it cites nothing specific to the project. Otherwise, the agent stops and shows what it found.
-- After the check, the agent proposes the commit: in the project (the skill ships with the current PR) or in the kit repository for a global one (`git -C <kit> …`), followed by a push if the kit has a remote. Each commit and push waits for your approval.
+- After the check, the agent proposes the commit: in the project, on its own `chore/agents-<name>` branch and PR (the record is then marked pending until the merge), or in the kit repository for a global one (`git -C <kit> …`), followed by a push if the kit has a remote. Each commit and push waits for your approval.
 - Any mention specific to one agent gives the other's equivalent (`/name` ↔ `$name`, `.claude/skills` ↔ `.agents/skills`…).
 - A skill call is always written between backticks (`` `/name` `` and `` `$name` ``): a `/name` without backticks is read as a folder path and is not checked.
 
@@ -166,11 +166,11 @@ $CHECK budget   CLAUDE.md 150 LEARNED-RULES.md                    # warns if bot
 - `check` and `budget` change no file; only `validate` writes the fingerprint.
 - Fingerprints of validated skills are stored in `.claude/skills/.validated` for a project and in `skills/.validated` for the kit (to be versioned).
 - **Session start** (Claude and Codex): both hooks call the same script, `session-start.sh`: it runs `check --changed` and `budget` on `CLAUDE.md` + `LEARNED-RULES.md`, then lists the ready records, apart from those whose PR is already open. When there is nothing to report, it prints nothing and costs no tokens. Outside a Git repository (before `git init`), the Codex hook checks the current folder. If the script is missing, the hook does nothing.
-- **Commit**: the `pre-commit` blocks if a project skill is not conformant. Since the script is copied into the project, these checks also work on a clone where the kit is not installed.
+- **Commit**: the `pre-commit` blocks if a project skill is not conformant (staged version, see section 7) or if a skill-backlog record is committed by hand. Since the script is copied into the project, these checks also work on a clone where the kit is not installed.
 
 ### Kit tests (`tests/run.sh`)
 
-`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
+`tests/run.sh` tests the kit scripts (`check-skill.sh`, `main-write.sh`, `pre-commit-check.sh`, `sync-agents.sh`, `session-start.sh`, `init-files.sh`, `install.sh`, the session hooks) in temporary folders, with a fake `HOME` and local remotes: it never touches your machine. Needs only bash and git; takes a few seconds. `tests/run.sh claim` runs only the groups whose name contains `claim`. The kit `pre-commit` runs it when a shell script is staged.
 
 **Contributing:** every change to a kit script comes with its tests in `tests/run.sh`.
 
